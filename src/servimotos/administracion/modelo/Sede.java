@@ -1,0 +1,13 @@
+package servimotos.administracion.modelo;
+
+public enum Sede {
+    SUR(true, true),
+    YUMBO(false, false);
+    private final boolean tienePasillo;
+    private final boolean haceTrabajoDeMotor;
+    
+    Sede(boolean tienePasillo, boolean haceTrabajoDeMotor) {
+        this.tienePasillo = tienePasillo;
+        this.haceTrabajoDeMotor = haceTrabajoDeMotor;
+    }
+}
