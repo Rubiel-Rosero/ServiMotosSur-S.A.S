@@ -1,4 +1,5 @@
 package servimotos.clientes.modelo;
+// Una moto del taller, identificada por su placa.
 public class Motocicleta {
     private String placa;
     private String marca;
@@ -40,12 +41,12 @@ public class Motocicleta {
         return chasis;
     }
 
-    //compara una placa con la de esta moto, sin importar como se escriba
     public boolean tienePlaca(String otraPlaca) {
         return this.placa.equals(normalizarPlaca(otraPlaca));
     }
 
-    //quita espacios y guiones y pasa a mayuscula (CU-01 y CU-05)
+    // La placa se guarda siempre igual, sin espacios ni guiones y en mayuscula,
+    // para que "abc-12d" y "ABC12D" no se tomen como dos motos distintas.
     public static String normalizarPlaca(String placa) {
         if (placa == null) {
             return "";
