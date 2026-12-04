@@ -6,17 +6,21 @@ import java.util.Scanner;
 import servimotos.administracion.modelo.Empleado;
 import servimotos.administracion.vista.VistaSesion;
 import servimotos.clientes.vista.VistaClientes;
+import servimotos.ordenDeTrabajo.vista.VistaOrdenes;
 
 public class VistaPrincipal {
 
     private Scanner teclado;
     private VistaSesion vistaSesion;
     private VistaClientes vistaClientes;
+    private VistaOrdenes vistaOrdenes;
 
-    public VistaPrincipal(Scanner teclado, VistaSesion vistaSesion, VistaClientes vistaClientes) {
+    public VistaPrincipal(Scanner teclado, VistaSesion vistaSesion, VistaClientes vistaClientes,
+            VistaOrdenes vistaOrdenes) {
         this.teclado = teclado;
         this.vistaSesion = vistaSesion;
         this.vistaClientes = vistaClientes;
+        this.vistaOrdenes = vistaOrdenes;
     }
 
     public void iniciar() {
@@ -64,6 +68,7 @@ public class VistaPrincipal {
             System.out.println("--------- Menú ---------");
             System.out.println("1. Registrar cliente");
             System.out.println("2. Registrar motocicleta");
+            System.out.println("3. Registrar respuesta del cliente a la cotización");
             System.out.println("0. Cerrar sesión");
             System.out.print("Opción: ");
 
@@ -79,6 +84,10 @@ public class VistaPrincipal {
 
             if (opcion.equals("2")) {
                 vistaClientes.registrarMotocicleta();
+            }
+
+            if (opcion.equals("3")) {
+                vistaOrdenes.registrarRespuestaDelCliente();
             }
         }
     }
