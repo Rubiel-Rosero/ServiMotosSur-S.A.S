@@ -16,8 +16,12 @@ public class RepositorioClientes {
         return null;
     }
 
+    // Si el cliente ya esta en la lista no se agrega otra vez: se guardan
+    // los cambios que se le hayan hecho, como una moto nueva.
     public void guardar(Cliente cliente) {
-        clientes.add(cliente);
+        if (!clientes.contains(cliente)) {
+            clientes.add(cliente);
+        }
     }
 
     public List<Cliente> listar() {

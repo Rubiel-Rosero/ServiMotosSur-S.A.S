@@ -2,6 +2,8 @@ package servimotos.clientes.vista;
 import servimotos.clientes.controlador.ControladorClientes;
 import servimotos.clientes.modelo.Cliente;
 import servimotos.clientes.modelo.ClienteYaRegistradoException;
+import servimotos.clientes.modelo.Motocicleta;
+import servimotos.clientes.modelo.PlacaYaRegistradaException;
 import servimotos.clientes.modelo.TipoCliente;
 import java.util.Scanner;
 // Lo que el asesor ve y escribe en pantalla.
@@ -55,6 +57,52 @@ public class VistaClientes {
         Cliente c = controladorClientes.registrarCliente(documento, nombre, telefono, direccion, tipo, contactoFlota, plazoDePagoDias);
 
         System.out.println("Cliente registrado: " + c);
+    }
+
+    // El cliente ya debe estar registrado: la moto se guarda a su nombre.
+    public void registrarMotocicleta() {
+        System.out.println();
+        System.out.println("--------- Registrar motocicleta ---------");
+
+        System.out.print("Documento del cliente: ");
+        String documento = teclado.nextLine().trim();
+
+        Cliente c = controladorClientes.buscarCliente(documento);
+        if (c == null) {
+            System.out.println("No hay ningun cliente con ese documento.");
+            return;
+        }
+
+        System.out.println("Cliente: " + c);
+
+        System.out.print("Placa: ");
+        String placa = teclado.nextLine().trim();
+
+        System.out.print("Marca: ");
+        String marca = teclado.nextLine().trim();
+
+        System.out.print("Linea: ");
+        String linea = teclado.nextLine().trim();
+
+        System.out.print("Cilindraje: ");
+        int cilindraje = leerEntero();
+
+        System.out.print("Color: ");
+        String color = teclado.nextLine().trim();
+
+        System.out.print("Numero de motor: ");
+        String motor = teclado.nextLine().trim();
+
+        System.out.print("Numero de chasis: ");
+        String chasis = teclado.nextLine().trim();
+
+        try {
+            Motocicleta m = controladorClientes.registrarMotocicleta(documento, placa, marca, linea, cilindraje, color, motor, chasis);
+            System.out.println("Motocicleta registrada: " + m);
+        } catch (PlacaYaRegistradaException ex) {
+            System.out.println("Esa placa ya esta registrada.");
+            System.out.println("Propietario actual: " + ex.getPropietario());
+        }
     }
 
     private TipoCliente leerTipo() {

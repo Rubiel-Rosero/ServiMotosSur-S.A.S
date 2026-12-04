@@ -1,5 +1,6 @@
 package servimotos.clientes.controlador;
 import servimotos.clientes.modelo.Cliente;
+import servimotos.clientes.modelo.Motocicleta;
 import servimotos.clientes.modelo.TipoCliente;
 import servimotos.clientes.servicios.ServicioClientes;
 // Puente entre lo que el asesor escribe y las reglas del negocio.
@@ -16,5 +17,13 @@ public class ControladorClientes {
 
     public Cliente registrarCliente(String documento, String nombre, String telefono, String direccion, TipoCliente tipo, String contactoFlota, Integer plazoDePagoDias) {
         return servicioClientes.registrarCliente(documento, nombre, telefono, direccion, tipo, contactoFlota, plazoDePagoDias);
+    }
+
+    public Motocicleta registrarMotocicleta(String documento, String placa, String marca, String linea, int cilindraje, String color, String motor, String chasis) {
+        return servicioClientes.registrarMotocicleta(documento, placa, marca, linea, cilindraje, color, motor, chasis);
+    }
+
+    public Cliente buscarCliente(String documento) {
+        return servicioClientes.buscarCliente(documento);
     }
 }

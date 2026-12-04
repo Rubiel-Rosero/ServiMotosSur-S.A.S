@@ -1,10 +1,13 @@
 package servimotos.clientes.servicios;
 import servimotos.clientes.modelo.Cliente;
 import servimotos.clientes.modelo.ClienteYaRegistradoException;
+import servimotos.clientes.modelo.Motocicleta;
+import servimotos.clientes.modelo.PlacaYaRegistradaException;
 import servimotos.clientes.modelo.TipoCliente;
 import servimotos.clientes.persistencia.RepositorioClientes;
 import java.time.LocalDate;
-// Las reglas del negocio para registrar clientes.
+
+// Las reglas del negocio para registrar clientes y sus motos.
 public class ServicioClientes {
     private RepositorioClientes repositorioClientes;
 
@@ -24,5 +27,36 @@ public class ServicioClientes {
         Cliente c = new Cliente(documento, nombre, telefono, direccion, tipo, contactoFlota, plazoDePagoDias, LocalDate.now());
         repositorioClientes.guardar(c);
         return c;
+    }
+
+    // Una moto no puede estar a nombre de dos clientes.
+    public Motocicleta registrarMotocicleta(String documento, String placa, String marca, String linea, int cilindraje, String color, String motor, String chasis) {
+        Cliente c = repositorioClientes.buscar(documento);
+
+        Cliente propietario = buscarPropietario(placa);
+        if (propietario != null) {
+            throw new PlacaYaRegistradaException(propietario);
+        }
+
+        Motocicleta m = new Motocicleta(placa, marca, linea, cilindraje, color, motor, chasis);
+        c.agregarMotocicleta(m);
+        repositorioClientes.guardar(c);
+        return m;
+    }
+
+    // Le pregunta a cada cliente si esa placa es suya.
+    private Cliente buscarPropietario(String placa) {
+        for (Cliente c : repositorioClientes.listar()) {
+            if (c.tieneMoto(placa)) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    // Provisional: hace las veces del CU-03 "Buscar cliente o motocicleta",
+    // que en el diagrama aparece como el marco ref.
+    public Cliente buscarCliente(String documento) {
+        return repositorioClientes.buscar(documento);
     }
 }

@@ -63,6 +63,7 @@ public class VistaPrincipal {
             System.out.println();
             System.out.println("--------- Menú ---------");
             System.out.println("1. Registrar cliente");
+            System.out.println("2. Registrar motocicleta");
             System.out.println("0. Cerrar sesión");
             System.out.print("Opción: ");
 
@@ -74,6 +75,10 @@ public class VistaPrincipal {
 
             if (opcion.equals("1")) {
                 vistaClientes.registrarCliente();
+            }
+
+            if (opcion.equals("2")) {
+                vistaClientes.registrarMotocicleta();
             }
         }
     }
