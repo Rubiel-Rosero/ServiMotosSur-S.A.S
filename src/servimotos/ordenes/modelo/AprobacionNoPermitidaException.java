@@ -1,4 +1,4 @@
-package servimotos.ordenDeTrabajo.modelo;
+package servimotos.ordenes.modelo;
 
 // Se lanza cuando la cotizacion no se puede aprobar: o ya se vencio,
 // o el cliente no aprobo ninguna linea.

@@ -1,4 +1,4 @@
-package servimotos.ordenDeTrabajo.modelo;
+package servimotos.ordenes.modelo;
 
 // Con cuanta gasolina entro la moto, para dejarla igual al entregarla.
 public enum NivelCombustible {

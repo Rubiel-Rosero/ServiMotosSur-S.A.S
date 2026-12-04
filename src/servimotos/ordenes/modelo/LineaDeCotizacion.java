@@ -1,4 +1,4 @@
-package servimotos.ordenDeTrabajo.modelo;
+package servimotos.ordenes.modelo;
 
 // Lo comun a toda linea de una cotizacion: cuanto, a que precio y si el
 // cliente la aprobo. No se instancia sola: se usa LineaDeServicio o

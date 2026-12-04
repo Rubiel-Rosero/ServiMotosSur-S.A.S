@@ -1,4 +1,4 @@
-package servimotos.ordenDeTrabajo.modelo;
+package servimotos.ordenes.modelo;
 
 // Los estados por los que pasa una cotizacion.
 public enum EstadoCotizacion {

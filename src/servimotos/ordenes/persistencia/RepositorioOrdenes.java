@@ -1,8 +1,8 @@
-package servimotos.ordenDeTrabajo.persistencia;
+package servimotos.ordenes.persistencia;
 
 import java.util.ArrayList;
 import java.util.List;
-import servimotos.ordenDeTrabajo.modelo.OrdenDeTrabajo;
+import servimotos.ordenes.modelo.OrdenDeTrabajo;
 
 // Guarda las ordenes de trabajo en memoria.
 public class RepositorioOrdenes {

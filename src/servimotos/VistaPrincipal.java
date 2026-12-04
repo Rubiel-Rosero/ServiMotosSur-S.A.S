@@ -6,7 +6,7 @@ import java.util.Scanner;
 import servimotos.administracion.modelo.Empleado;
 import servimotos.administracion.vista.VistaSesion;
 import servimotos.clientes.vista.VistaClientes;
-import servimotos.ordenDeTrabajo.vista.VistaOrdenes;
+import servimotos.ordenes.vista.VistaOrdenes;
 
 public class VistaPrincipal {
 

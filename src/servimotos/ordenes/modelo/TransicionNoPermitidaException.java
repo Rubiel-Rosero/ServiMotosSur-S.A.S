@@ -1,4 +1,4 @@
-package servimotos.ordenDeTrabajo.modelo;
+package servimotos.ordenes.modelo;
 
 // Se lanza cuando se le pide a la orden un cambio que su estado actual no permite.
 public class TransicionNoPermitidaException extends RuntimeException {

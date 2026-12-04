@@ -1,9 +1,9 @@
-package servimotos.ordenDeTrabajo.controlador;
+package servimotos.ordenes.controlador;
 
 import java.util.List;
-import servimotos.ordenDeTrabajo.modelo.Cotizacion;
-import servimotos.ordenDeTrabajo.modelo.OrdenDeTrabajo;
-import servimotos.ordenDeTrabajo.servicios.ServicioOrdenes;
+import servimotos.ordenes.modelo.Cotizacion;
+import servimotos.ordenes.modelo.OrdenDeTrabajo;
+import servimotos.ordenes.servicios.ServicioOrdenes;
 
 // Puente entre lo que el asesor escribe y las reglas del negocio.
 public class ControladorOrdenes {

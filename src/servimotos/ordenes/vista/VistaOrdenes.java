@@ -1,16 +1,16 @@
-package servimotos.ordenDeTrabajo.vista;
+package servimotos.ordenes.vista;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
-import servimotos.ordenDeTrabajo.controlador.ControladorOrdenes;
-import servimotos.ordenDeTrabajo.modelo.AprobacionNoPermitidaException;
-import servimotos.ordenDeTrabajo.modelo.Cotizacion;
-import servimotos.ordenDeTrabajo.modelo.LineaDeCotizacion;
-import servimotos.ordenDeTrabajo.modelo.LineaDeRepuesto;
-import servimotos.ordenDeTrabajo.modelo.OrdenDeTrabajo;
-import servimotos.ordenDeTrabajo.modelo.TransicionNoPermitidaException;
+import servimotos.ordenes.controlador.ControladorOrdenes;
+import servimotos.ordenes.modelo.AprobacionNoPermitidaException;
+import servimotos.ordenes.modelo.Cotizacion;
+import servimotos.ordenes.modelo.LineaDeCotizacion;
+import servimotos.ordenes.modelo.LineaDeRepuesto;
+import servimotos.ordenes.modelo.OrdenDeTrabajo;
+import servimotos.ordenes.modelo.TransicionNoPermitidaException;
 
 // Lo que el asesor ve y escribe cuando el cliente responde la cotizacion.
 public class VistaOrdenes {

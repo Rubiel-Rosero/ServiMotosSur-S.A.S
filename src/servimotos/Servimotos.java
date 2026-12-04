@@ -13,10 +13,10 @@ import servimotos.clientes.persistencia.RepositorioClientes;
 import servimotos.clientes.servicios.ServicioClientes;
 import servimotos.clientes.vista.VistaClientes;
 import servimotos.datosArranque.DatosArranque;
-import servimotos.ordenDeTrabajo.controlador.ControladorOrdenes;
-import servimotos.ordenDeTrabajo.persistencia.RepositorioOrdenes;
-import servimotos.ordenDeTrabajo.servicios.ServicioOrdenes;
-import servimotos.ordenDeTrabajo.vista.VistaOrdenes;
+import servimotos.ordenes.controlador.ControladorOrdenes;
+import servimotos.ordenes.persistencia.RepositorioOrdenes;
+import servimotos.ordenes.servicios.ServicioOrdenes;
+import servimotos.ordenes.vista.VistaOrdenes;
 
 public class Servimotos {
 

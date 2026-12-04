@@ -1,4 +1,4 @@
-package servimotos.ordenDeTrabajo.modelo;
+package servimotos.ordenes.modelo;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

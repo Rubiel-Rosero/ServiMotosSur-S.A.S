@@ -1,13 +1,13 @@
-package servimotos.ordenDeTrabajo.servicios;
+package servimotos.ordenes.servicios;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import servimotos.almacen.modelo.ExistenciaInsuficienteException;
 import servimotos.almacen.servicios.ServicioAlmacen;
-import servimotos.ordenDeTrabajo.modelo.Cotizacion;
-import servimotos.ordenDeTrabajo.modelo.LineaDeRepuesto;
-import servimotos.ordenDeTrabajo.modelo.OrdenDeTrabajo;
-import servimotos.ordenDeTrabajo.persistencia.RepositorioOrdenes;
+import servimotos.ordenes.modelo.Cotizacion;
+import servimotos.ordenes.modelo.LineaDeRepuesto;
+import servimotos.ordenes.modelo.OrdenDeTrabajo;
+import servimotos.ordenes.persistencia.RepositorioOrdenes;
 
 // Coordina el caso: busca la orden, le pide el cambio, manda a apartar al
 // almacen y guarda. No revisa ninguna regla del negocio: eso lo hacen la

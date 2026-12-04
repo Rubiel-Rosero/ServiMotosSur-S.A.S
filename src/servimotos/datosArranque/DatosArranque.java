@@ -15,12 +15,12 @@ import servimotos.clientes.modelo.Cliente;
 import servimotos.clientes.modelo.Motocicleta;
 import servimotos.clientes.modelo.TipoCliente;
 import servimotos.clientes.persistencia.RepositorioClientes;
-import servimotos.ordenDeTrabajo.modelo.Cotizacion;
-import servimotos.ordenDeTrabajo.modelo.LineaDeRepuesto;
-import servimotos.ordenDeTrabajo.modelo.LineaDeServicio;
-import servimotos.ordenDeTrabajo.modelo.NivelCombustible;
-import servimotos.ordenDeTrabajo.modelo.OrdenDeTrabajo;
-import servimotos.ordenDeTrabajo.persistencia.RepositorioOrdenes;
+import servimotos.ordenes.modelo.Cotizacion;
+import servimotos.ordenes.modelo.LineaDeRepuesto;
+import servimotos.ordenes.modelo.LineaDeServicio;
+import servimotos.ordenes.modelo.NivelCombustible;
+import servimotos.ordenes.modelo.OrdenDeTrabajo;
+import servimotos.ordenes.persistencia.RepositorioOrdenes;
 
 // Datos de ejemplo para poder probar la aplicacion sin registrarlo todo a mano.
 // No hace parte de ningun caso de uso.
