@@ -5,6 +5,8 @@ import servimotos.clientes.modelo.ClienteYaRegistradoException;
 import servimotos.clientes.modelo.Motocicleta;
 import servimotos.clientes.modelo.PlacaYaRegistradaException;
 import servimotos.clientes.modelo.TipoCliente;
+
+import java.util.List;
 import java.util.Scanner;
 // Lo que el asesor ve y escribe en pantalla.
 public class VistaClientes {
@@ -61,17 +63,11 @@ public class VistaClientes {
 
     // El cliente ya debe estar registrado: la moto se guarda a su nombre.
     public void registrarMotocicleta() {
-        System.out.println();
-        System.out.println("--------- Registrar motocicleta ---------");
-
-        System.out.print("Documento del cliente: ");
-        String documento = teclado.nextLine().trim();
-
-        Cliente c = controladorClientes.buscarCliente(documento);
-        if (c == null) {
-            System.out.println("No hay ningun cliente con ese documento.");
+        Cliente c = buscarClienteOMoto();
+        if(c == null){
             return;
         }
+        String documento = c.getDocumento();
 
         System.out.println("Cliente: " + c);
 
@@ -102,6 +98,70 @@ public class VistaClientes {
         } catch (PlacaYaRegistradaException ex) {
             System.out.println("Esa placa ya esta registrada.");
             System.out.println("Propietario actual: " + ex.getPropietario());
+        }
+    }
+
+    public void buscarClienteOMotocicleta(){
+        System.out.println();
+        System.out.println("-------------- Buscar cliente o motocicleta --------------");
+        
+        Cliente c =buscarClienteOMoto();
+        if(c != null){
+            mostrarCliente(c);
+        }
+    }
+    private void mostrarCliente(Cliente c){
+        System.out.println();
+        System.out.println("Cliente: " + c.getNombre() + " (" + c.getDocumento() + ")");
+        System.out.println(" Telefono: " + c.getTelefono());
+        System.out.println(" Direccion: " + c.getDireccion());
+        System.out.println(" Tipo: " + c.getTipo());
+
+        if(c.esFlota()){
+            System.out.println(" Contacto: " + c.getContactoFlota());
+            System.out.println(" Plazo de pago: " + c.getPlazoDePagoDias() + " dias");
+        }
+        System.out.println(" Cliente desde: " + c.getClienteDesde());
+
+        if(c.getMotocicletas().isEmpty()){
+            System.out.println(" Sin motocicletas registradas.");
+        }else{
+            System.out.println(" Motocicletas: ");
+            for(Motocicleta m : c.getMotocicletas()){
+                System.out.println(" " + m);
+            }
+        }
+    }
+    public Cliente buscarClienteOMoto(){
+        System.out.println("Documento, placa o comienzo de la placa: ");
+        String criterio = teclado.nextLine().trim();
+        List<Cliente> coincidencias = controladorClientes.buscar(criterio);
+
+        if(coincidencias.isEmpty()){
+            System.out.println("No se encontro nada con ese criterio.");
+            return null;
+        }
+        
+        //si solo hay uno, no se hace escoger al asesor
+        if(coincidencias.size() == 1){
+            return coincidencias.get(0);
+        }
+
+        System.err.println("Hay " + coincidencias.size() + " coincidencias:");
+        for(int i = 0; i < coincidencias.size(); i++){
+            System.out.println(" " + (i + 1) + ") " + coincidencias.get(i));
+        }
+        return escoger(coincidencias);
+    }
+
+    private Cliente escoger(List<Cliente> coincidencias){
+        while(true){
+            System.out.print("Cual: ");
+            int opcion = leerEntero();
+            if(opcion >= 1 && opcion <= coincidencias.size()){
+                return coincidencias.get(opcion - 1);
+            }
+            System.out.println("Escoja un numero de la lista.");
         }
     }
 

@@ -3,6 +3,7 @@ import servimotos.clientes.modelo.Cliente;
 import servimotos.clientes.modelo.Motocicleta;
 import servimotos.clientes.modelo.TipoCliente;
 import servimotos.clientes.servicios.ServicioClientes;
+import java.util.List;
 // Puente entre lo que el asesor escribe y las reglas del negocio.
 public class ControladorClientes {
     private ServicioClientes servicioClientes;
@@ -23,7 +24,7 @@ public class ControladorClientes {
         return servicioClientes.registrarMotocicleta(documento, placa, marca, linea, cilindraje, color, motor, chasis);
     }
 
-    public Cliente buscarCliente(String documento) {
-        return servicioClientes.buscarCliente(documento);
+    public List<Cliente> buscar(String criterio){
+        return servicioClientes.buscar(criterio);
     }
 }
