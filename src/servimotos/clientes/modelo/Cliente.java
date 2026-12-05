@@ -71,6 +71,18 @@ public class Cliente {
         }
         return false;
     }
+    
+    public boolean coincideCon(String criterio){
+        if(documento.equalsIgnoreCase(criterio)){
+            return true;
+        }
+        for(Motocicleta m : motocicletas){
+            if(m.placaEmpiezaPor(criterio)){
+                return true;
+            }
+        }
+        return false;
+    }
 
     @Override
     public String toString() {

@@ -44,7 +44,10 @@ public class Motocicleta {
     public boolean tienePlaca(String otraPlaca) {
         return this.placa.equals(normalizarPlaca(otraPlaca));
     }
-
+    // buscar escribiendo solo el comienzo de la placa
+    public boolean placaEmpiezaPor(String comienzo){
+        return this.placa.startsWith(normalizarPlaca(comienzo));
+    }
     // La placa se guarda siempre igual, sin espacios ni guiones y en mayuscula,
     // para que "abc-12d" y "ABC12D" no se tomen como dos motos distintas.
     public static String normalizarPlaca(String placa) {
