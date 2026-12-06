@@ -13,6 +13,7 @@ import servimotos.clientes.persistencia.RepositorioClientes;
 import servimotos.clientes.servicios.ServicioClientes;
 import servimotos.clientes.vista.VistaClientes;
 import servimotos.datosArranque.DatosArranque;
+import servimotos.facturacion.servicios.ServicioFacturacion;
 import servimotos.ordenes.controlador.ControladorOrdenes;
 import servimotos.ordenes.persistencia.RepositorioOrdenes;
 import servimotos.ordenes.servicios.ServicioOrdenes;
@@ -44,8 +45,10 @@ public class Servimotos {
         // El almacen no tiene vista ni controlador: solo se usa a traves de
         // su servicio, y quien lo usa es el servicio de ordenes.
         ServicioAlmacen servicioAlmacen = new ServicioAlmacen(repositorioRepuestos);
+        ServicioFacturacion servicioFacturacion = new ServicioFacturacion();
 
-        ServicioOrdenes servicioOrdenes = new ServicioOrdenes(repositorioOrdenes, servicioAlmacen);
+        ServicioOrdenes servicioOrdenes = new ServicioOrdenes(repositorioOrdenes, servicioAlmacen,
+                servicioFacturacion);
         ControladorOrdenes controladorOrdenes = new ControladorOrdenes(servicioOrdenes);
         VistaOrdenes vistaOrdenes = new VistaOrdenes(controladorOrdenes, teclado);
 
