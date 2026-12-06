@@ -1,10 +1,14 @@
 package servimotos.ordenes.servicios;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import servimotos.almacen.modelo.ExistenciaInsuficienteException;
+import servimotos.almacen.modelo.Repuesto;
 import servimotos.almacen.servicios.ServicioAlmacen;
+import servimotos.facturacion.servicios.ServicioFacturacion;
 import servimotos.ordenes.modelo.Cotizacion;
+import servimotos.ordenes.modelo.LineaDeCotizacion;
 import servimotos.ordenes.modelo.LineaDeRepuesto;
 import servimotos.ordenes.modelo.OrdenDeTrabajo;
 import servimotos.ordenes.persistencia.RepositorioOrdenes;
@@ -16,11 +20,53 @@ public class ServicioOrdenes {
 
     private RepositorioOrdenes repositorioOrdenes;
     private ServicioAlmacen servicioAlmacen;
+    private ServicioFacturacion servicioFacturacion;
 
     public ServicioOrdenes(RepositorioOrdenes repositorioOrdenes,
             ServicioAlmacen servicioAlmacen) {
+        this(repositorioOrdenes, servicioAlmacen, new ServicioFacturacion());
+    }
+
+    public ServicioOrdenes(RepositorioOrdenes repositorioOrdenes,
+            ServicioAlmacen servicioAlmacen,
+            ServicioFacturacion servicioFacturacion) {
         this.repositorioOrdenes = repositorioOrdenes;
         this.servicioAlmacen = servicioAlmacen;
+        this.servicioFacturacion = servicioFacturacion;
+    }
+
+    // CU-13 Elaborar cotizacion.
+    public Cotizacion elaborarCotizacion(int numero, List<LineaDeCotizacion> lineas) {
+        if (lineas == null || lineas.isEmpty()) {
+            throw new IllegalArgumentException("La cotizacion debe tener al menos una linea.");
+        }
+        OrdenDeTrabajo o = buscarOrden(numero);
+        Cotizacion q = new Cotizacion(LocalDate.now());
+        for (LineaDeCotizacion linea : lineas) {
+            if (linea instanceof LineaDeRepuesto) {
+                LineaDeRepuesto lr = (LineaDeRepuesto) linea;
+                if (!lr.esAportadoPorCliente()) {
+                    int existencia = servicioAlmacen.consultarExistencia(
+                            lr.getRepuesto().getCodigo(), o.getSede());
+                    if (existencia < lr.getCantidad()) {
+                        lr.marcarPendientePorPedir();
+                    }
+                }
+            }
+            q.agregarLinea(linea);
+        }
+        servicioFacturacion.liquidar(q, o.getCliente());
+        o.adjuntarCotizacion(q);
+        repositorioOrdenes.guardar(o);
+        return q;
+    }
+
+    public Repuesto consultarRepuesto(String codigo) {
+        return servicioAlmacen.consultar(codigo);
+    }
+
+    public List<Repuesto> listarRepuestos() {
+        return servicioAlmacen.listarRepuestos();
     }
 
     // Consulta: no cambia nada. La orden entrega su cotizacion porque la contiene.
