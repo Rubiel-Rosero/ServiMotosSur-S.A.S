@@ -32,9 +32,9 @@ public class DatosArranque {
     private RepositorioOrdenes repositorioOrdenes;
 
     public DatosArranque(RepositorioEmpleado repositorioEmpleados,
-            RepositorioClientes repositorioClientes,
-            RepositorioRepuestos repositorioRepuestos,
-            RepositorioOrdenes repositorioOrdenes) {
+        RepositorioClientes repositorioClientes,
+        RepositorioRepuestos repositorioRepuestos,
+        RepositorioOrdenes repositorioOrdenes) {
         this.repositorioEmpleados = repositorioEmpleados;
         this.repositorioClientes = repositorioClientes;
         this.repositorioRepuestos = repositorioRepuestos;

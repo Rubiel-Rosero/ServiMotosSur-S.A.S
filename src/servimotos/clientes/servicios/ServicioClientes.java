@@ -6,6 +6,8 @@ import servimotos.clientes.modelo.PlacaYaRegistradaException;
 import servimotos.clientes.modelo.TipoCliente;
 import servimotos.clientes.persistencia.RepositorioClientes;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.ArrayList;
 
 // Las reglas del negocio para registrar clientes y sus motos.
 public class ServicioClientes {
@@ -53,10 +55,14 @@ public class ServicioClientes {
         }
         return null;
     }
-
-    // Provisional: hace las veces del CU-03 "Buscar cliente o motocicleta",
-    // que en el diagrama aparece como el marco ref.
-    public Cliente buscarCliente(String documento) {
-        return repositorioClientes.buscar(documento);
+    //CU-03 criterio de busqueda
+    public List<Cliente> buscar(String criterio){
+        List<Cliente> coincidencias = new ArrayList<>();
+        for (Cliente c : repositorioClientes.listar()){
+            if(c.coincideCon(criterio)){
+                coincidencias.add(c);
+            }
+        }
+        return coincidencias;
     }
 }
