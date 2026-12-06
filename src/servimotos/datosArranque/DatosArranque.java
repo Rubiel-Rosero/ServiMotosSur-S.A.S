@@ -45,6 +45,7 @@ public class DatosArranque {
         cargarEmpleados();
         cargarRepuestos();
         cargarOrdenCotizada();
+        cargarOrdenAbierta();
     }
 
     public void cargarEmpleados() {
@@ -88,6 +89,21 @@ public class DatosArranque {
                 repositorioRepuestos.buscar("R-002"), 2, 30000, false));
         orden.adjuntarCotizacion(cotizacion);
 
+        repositorioOrdenes.guardar(orden);
+    }
+
+    // Una orden abierta lista para elaborar su cotizacion (CU-13).
+    private void cargarOrdenAbierta() {
+        Cliente cliente = new Cliente("2255", "Carlos Perez", "3104445566", "Calle 10 # 20-30",
+                TipoCliente.PARTICULAR, null, null, LocalDate.now().minusMonths(3));
+        Motocicleta moto = new Motocicleta("XYZ98E", "Yamaha", "FZ 25", 250, "Negro",
+                "MOT-7002", "CHA-7002");
+        cliente.agregarMotocicleta(moto);
+        repositorioClientes.guardar(cliente);
+
+        OrdenDeTrabajo orden = new OrdenDeTrabajo(1002, LocalDate.now(), cliente, moto,
+                "Mantenimiento general", 15200, NivelCombustible.LLENO, "Ninguno",
+                true, Sede.SUR, "B1");
         repositorioOrdenes.guardar(orden);
     }
 }
