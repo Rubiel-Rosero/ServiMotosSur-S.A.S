@@ -1,7 +1,9 @@
 package servimotos.ordenes.controlador;
 
 import java.util.List;
+import servimotos.almacen.modelo.Repuesto;
 import servimotos.ordenes.modelo.Cotizacion;
+import servimotos.ordenes.modelo.LineaDeCotizacion;
 import servimotos.ordenes.modelo.OrdenDeTrabajo;
 import servimotos.ordenes.servicios.ServicioOrdenes;
 
@@ -12,6 +14,18 @@ public class ControladorOrdenes {
 
     public ControladorOrdenes(ServicioOrdenes servicioOrdenes) {
         this.servicioOrdenes = servicioOrdenes;
+    }
+
+    public Cotizacion elaborarCotizacion(int numero, List<LineaDeCotizacion> lineas) {
+        return servicioOrdenes.elaborarCotizacion(numero, lineas);
+    }
+
+    public Repuesto consultarRepuesto(String codigo) {
+        return servicioOrdenes.consultarRepuesto(codigo);
+    }
+
+    public List<Repuesto> listarRepuestos() {
+        return servicioOrdenes.listarRepuestos();
     }
 
     public Cotizacion consultarCotizacion(int numero) {
