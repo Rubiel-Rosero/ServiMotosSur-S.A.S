@@ -20,6 +20,10 @@ public class Cotizacion {
     private LocalDateTime fechaHoraRespuesta;
     private String medioRespuesta;
 
+    public Cotizacion(LocalDate fechaEmision) {
+        this(fechaEmision, null);
+    }
+
     public Cotizacion(LocalDate fechaEmision, Double descuento) {
         this.fechaEmision = fechaEmision;
         this.fechaVencimiento = fechaEmision.plusDays(DIAS_DE_VIGENCIA);
