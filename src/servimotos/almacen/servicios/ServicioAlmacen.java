@@ -1,5 +1,7 @@
 package servimotos.almacen.servicios;
 
+import java.util.List;
+import servimotos.administracion.modelo.Sede;
 import servimotos.almacen.modelo.Repuesto;
 import servimotos.almacen.persistencia.RepositorioRepuestos;
 
@@ -11,6 +13,15 @@ public class ServicioAlmacen {
 
     public ServicioAlmacen(RepositorioRepuestos repositorioRepuestos) {
         this.repositorioRepuestos = repositorioRepuestos;
+    }
+
+    // Consulta la existencia disponible de un repuesto en la sede.
+    public int consultarExistencia(String codigo, Sede sede) {
+        Repuesto repuesto = repositorioRepuestos.buscar(codigo);
+        if (repuesto == null) {
+            return 0;
+        }
+        return repuesto.getDisponible();
     }
 
     // Aparta unidades de un repuesto. Si no alcanza, el repuesto lanza la
@@ -26,5 +37,9 @@ public class ServicioAlmacen {
 
     public Repuesto consultar(String codigo) {
         return repositorioRepuestos.buscar(codigo);
+    }
+
+    public List<Repuesto> listarRepuestos() {
+        return repositorioRepuestos.listar();
     }
 }
