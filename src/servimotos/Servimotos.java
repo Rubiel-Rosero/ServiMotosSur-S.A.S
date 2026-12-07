@@ -18,6 +18,9 @@ import servimotos.ordenes.controlador.ControladorOrdenes;
 import servimotos.ordenes.persistencia.RepositorioOrdenes;
 import servimotos.ordenes.servicios.ServicioOrdenes;
 import servimotos.ordenes.vista.VistaOrdenes;
+import servimotos.Reportes.ControladorReportes;
+import servimotos.Reportes.ServicioReportes;
+import servimotos.Reportes.VistaReportes;
 
 public class Servimotos {
 
@@ -48,7 +51,10 @@ public class Servimotos {
         ControladorOrdenes controladorOrdenes = new ControladorOrdenes(servicioOrdenes);
         VistaOrdenes vistaOrdenes = new VistaOrdenes(controladorOrdenes, teclado);
 
-        VistaPrincipal vistaPrincipal = new VistaPrincipal(teclado, vistaSesion, vistaClientes, vistaOrdenes);
-        vistaPrincipal.iniciar();
+        ServicioReportes servicioReportes = new ServicioReportes(servicioClientes, servicioOrdenes);
+        ControladorReportes controladorReportes = new ControladorReportes(servicioReportes);
+        VistaReportes vistaReportes = new VistaReportes(controladorReportes, teclado);
+
+       VistaPrincipal vistaPrincipal = new VistaPrincipal(teclado, vistaSesion, vistaClientes, vistaOrdenes, vistaReportes);
     }
 }
