@@ -43,10 +43,9 @@ public class Servimotos {
 
         ServicioAlmacen servicioAlmacen = new ServicioAlmacen(repositorioRepuestos);
         ServicioFacturacion servicioFacturacion = new ServicioFacturacion();
-        ServicioOrdenes servicioOrdenes = new ServicioOrdenes(repositorioOrdenes, servicioAlmacen,
-                servicioFacturacion);
+        ServicioOrdenes servicioOrdenes = new ServicioOrdenes(repositorioOrdenes, servicioAlmacen, servicioFacturacion, servicioClientes, servicioAdministracion);
         ControladorOrdenes controladorOrdenes = new ControladorOrdenes(servicioOrdenes);
-        VistaOrdenes vistaOrdenes = new VistaOrdenes(controladorOrdenes, teclado);
+        VistaOrdenes vistaOrdenes = new VistaOrdenes(controladorOrdenes, vistaClientes, teclado);
 
         VistaPrincipal vistaPrincipal = new VistaPrincipal(teclado, vistaSesion, vistaClientes, vistaOrdenes);
         vistaPrincipal.iniciar();

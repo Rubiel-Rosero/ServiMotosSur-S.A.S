@@ -1,7 +1,9 @@
 package servimotos.clientes.modelo;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
 // Un cliente del taller. Puede ser una persona o una empresa de flota.
 public class Cliente {
     private String documento;
@@ -12,9 +14,11 @@ public class Cliente {
     private String contactoFlota;
     private Integer plazoDePagoDias;
     private LocalDate clienteDesde;
+    private Autorizacion autorizacion;
     private List<Motocicleta> motocicletas;
 
-    public Cliente(String documento, String nombre, String telefono, String direccion, TipoCliente tipo, String contactoFlota, Integer plazoDePagoDias, LocalDate clienteDesde) {
+    public Cliente(String documento, String nombre, String telefono, String direccion, TipoCliente tipo,
+            String contactoFlota, Integer plazoDePagoDias, LocalDate clienteDesde) {
         this.documento = documento;
         this.nombre = nombre;
         this.telefono = telefono;
@@ -29,29 +33,59 @@ public class Cliente {
     public String getDocumento() {
         return documento;
     }
+
     public String getNombre() {
         return nombre;
     }
+
     public String getTelefono() {
         return telefono;
     }
+
     public String getDireccion() {
         return direccion;
     }
+
     public TipoCliente getTipo() {
         return tipo;
     }
+
     public String getContactoFlota() {
         return contactoFlota;
     }
+
     public Integer getPlazoDePagoDias() {
         return plazoDePagoDias;
     }
+
     public LocalDate getClienteDesde() {
         return clienteDesde;
     }
+
     public List<Motocicleta> getMotocicletas() {
         return motocicletas;
+    }
+
+    public Motocicleta getMotocicleta(String placa){
+        for(Motocicleta m : motocicletas){
+            if(m.tienePlaca(placa)){
+                return m;
+            }
+        }
+        return null;
+    }
+
+    public boolean tieneAutorizacionVigente(LocalDate hoy) {
+        return autorizacion != null && autorizacion.estaVigente(hoy);
+    }
+
+    public Autorizacion getAutorizacion() {
+        return autorizacion;
+    }
+
+    public Autorizacion registrarAutorizacion(MedioAutorizacion medio, List<String> finalidades, LocalDate ahora) {
+        this.autorizacion = new Autorizacion(medio, finalidades, ahora);
+        return this.autorizacion;
     }
 
     // Las empresas de flota pagan a credito y tienen persona de contacto.
@@ -71,13 +105,13 @@ public class Cliente {
         }
         return false;
     }
-    
-    public boolean coincideCon(String criterio){
-        if(documento.equalsIgnoreCase(criterio)){
+
+    public boolean coincideCon(String criterio) {
+        if (documento.equalsIgnoreCase(criterio)) {
             return true;
         }
-        for(Motocicleta m : motocicletas){
-            if(m.placaEmpiezaPor(criterio)){
+        for (Motocicleta m : motocicletas) {
+            if (m.placaEmpiezaPor(criterio)) {
                 return true;
             }
         }

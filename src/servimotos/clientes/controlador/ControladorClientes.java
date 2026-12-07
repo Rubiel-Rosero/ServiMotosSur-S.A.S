@@ -1,5 +1,7 @@
 package servimotos.clientes.controlador;
+import servimotos.clientes.modelo.Autorizacion;
 import servimotos.clientes.modelo.Cliente;
+import servimotos.clientes.modelo.MedioAutorizacion;
 import servimotos.clientes.modelo.Motocicleta;
 import servimotos.clientes.modelo.TipoCliente;
 import servimotos.clientes.servicios.ServicioClientes;
@@ -27,4 +29,11 @@ public class ControladorClientes {
     public List<Cliente> buscar(String criterio){
         return servicioClientes.buscar(criterio);
     }
+
+    public Cliente buscarCliente(String documento) {
+    return servicioClientes.buscarCliente(documento);
+}
+    public Autorizacion registrarAutorizacion(String documento, MedioAutorizacion medio, List<String> finalidades) {
+    return servicioClientes.registrarAutorizacion(documento, medio, finalidades);
+}
 }

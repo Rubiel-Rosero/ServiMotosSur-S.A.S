@@ -3,15 +3,24 @@ package servimotos.ordenes.servicios;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+
+import servimotos.administracion.modelo.Empleado;
+import servimotos.administracion.servicios.ServicioAdministracion;
 import servimotos.almacen.modelo.ExistenciaInsuficienteException;
 import servimotos.almacen.modelo.Repuesto;
 import servimotos.almacen.servicios.ServicioAlmacen;
+import servimotos.clientes.modelo.Cliente;
+import servimotos.clientes.servicios.ServicioClientes;
 import servimotos.facturacion.servicios.ServicioFacturacion;
+import servimotos.ordenes.modelo.AutorizacionNoVigenteExcepcion;
 import servimotos.ordenes.modelo.Cotizacion;
+import servimotos.ordenes.modelo.EstadoOrden;
 import servimotos.ordenes.modelo.LineaDeCotizacion;
 import servimotos.ordenes.modelo.LineaDeRepuesto;
 import servimotos.ordenes.modelo.OrdenDeTrabajo;
 import servimotos.ordenes.persistencia.RepositorioOrdenes;
+import servimotos.ordenes.modelo.NivelCombustible;
+
 
 // Coordina el caso: busca la orden, le pide el cambio, manda a apartar al
 // almacen y guarda. No revisa ninguna regla del negocio: eso lo hacen la
@@ -21,18 +30,16 @@ public class ServicioOrdenes {
     private RepositorioOrdenes repositorioOrdenes;
     private ServicioAlmacen servicioAlmacen;
     private ServicioFacturacion servicioFacturacion;
+    private ServicioClientes servicioClientes;
+    private ServicioAdministracion servicioAdministracion;
 
     public ServicioOrdenes(RepositorioOrdenes repositorioOrdenes,
-            ServicioAlmacen servicioAlmacen) {
-        this(repositorioOrdenes, servicioAlmacen, new ServicioFacturacion());
-    }
-
-    public ServicioOrdenes(RepositorioOrdenes repositorioOrdenes,
-            ServicioAlmacen servicioAlmacen,
-            ServicioFacturacion servicioFacturacion) {
+            ServicioAlmacen servicioAlmacen, ServicioFacturacion servicioFacturacion, ServicioClientes servicioClientes, ServicioAdministracion servicioAdministracion) {
         this.repositorioOrdenes = repositorioOrdenes;
         this.servicioAlmacen = servicioAlmacen;
         this.servicioFacturacion = servicioFacturacion;
+        this.servicioClientes = servicioClientes;
+        this.servicioAdministracion = servicioAdministracion;
     }
 
     // CU-13 Elaborar cotizacion.
@@ -103,6 +110,34 @@ public class ServicioOrdenes {
         if (orden == null) {
             throw new IllegalArgumentException("No existe la orden numero " + numero);
         }
+        return orden;
+    }
+        public List<OrdenDeTrabajo> ordenesCerradas(String placa, LocalDate desde, LocalDate hasta) {
+        List<OrdenDeTrabajo> resultado = new java.util.ArrayList<>();
+        for (OrdenDeTrabajo o : repositorioOrdenes.listar()) {
+            if (o.getMotocicleta().getPlaca().equalsIgnoreCase(placa)
+                    && o.getEstado() == EstadoOrden.TERMINADA
+                    && o.getFechaTerminacion() != null
+                    && !o.getFechaTerminacion().isBefore(desde)
+                    && !o.getFechaTerminacion().isAfter(hasta)) {
+                resultado.add(o);
+            }
+        }
+        return resultado;
+    }
+
+    public OrdenDeTrabajo abrirOrden(String placa, String motivo, int kilometraje, NivelCombustible nivelCombustible, String accesorios, boolean clienteEspera, String posicionPasillo){
+        Cliente cliente = servicioClientes.buscarPorPlaca(placa);
+        if(cliente == null){
+            throw new IllegalArgumentException("La placa " + placa + " no esta registrada");
+        }
+        if(!cliente.tieneAutorizacionVigente(LocalDate.now())){
+            throw new AutorizacionNoVigenteExcepcion(cliente);
+        }
+        Empleado asesor = servicioAdministracion.empleadoActual();
+
+        OrdenDeTrabajo orden = new OrdenDeTrabajo(repositorioOrdenes.siguienteNumero(), LocalDate.now(), cliente, cliente.getMotocicleta(placa), motivo, kilometraje, nivelCombustible, accesorios, clienteEspera, asesor.getSede(), posicionPasillo);
+        repositorioOrdenes.guardar(orden);
         return orden;
     }
 }

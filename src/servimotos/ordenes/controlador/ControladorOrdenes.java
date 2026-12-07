@@ -4,6 +4,7 @@ import java.util.List;
 import servimotos.almacen.modelo.Repuesto;
 import servimotos.ordenes.modelo.Cotizacion;
 import servimotos.ordenes.modelo.LineaDeCotizacion;
+import servimotos.ordenes.modelo.NivelCombustible;
 import servimotos.ordenes.modelo.OrdenDeTrabajo;
 import servimotos.ordenes.servicios.ServicioOrdenes;
 
@@ -38,5 +39,9 @@ public class ControladorOrdenes {
 
     public OrdenDeTrabajo registrarRechazo(int numero, String medio) {
         return servicioOrdenes.registrarRechazo(numero, medio);
+    }
+
+    public OrdenDeTrabajo abrirOrden(String placa, String motivo, int kilometraje, NivelCombustible nivelCombustible, String accesorios, boolean clienteEspera, String posicionPasillo){
+        return servicioOrdenes.abrirOrden(placa, motivo, kilometraje, nivelCombustible, accesorios, clienteEspera, posicionPasillo);
     }
 }
