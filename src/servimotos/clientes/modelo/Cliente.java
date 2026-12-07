@@ -66,6 +66,15 @@ public class Cliente {
         return motocicletas;
     }
 
+    public Motocicleta getMotocicleta(String placa){
+        for(Motocicleta m : motocicletas){
+            if(m.tienePlaca(placa)){
+                return m;
+            }
+        }
+        return null;
+    }
+
     public boolean tieneAutorizacionVigente(LocalDate hoy) {
         return autorizacion != null && autorizacion.estaVigente(hoy);
     }

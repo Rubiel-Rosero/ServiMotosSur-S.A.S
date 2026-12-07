@@ -30,4 +30,14 @@ public class RepositorioOrdenes {
     public List<OrdenDeTrabajo> listar() {
         return ordenes;
     }
+    //El numero de orden es unico en la empresa
+    public int siguienteNumero(){
+        int mayor = 0;
+        for(OrdenDeTrabajo orden : ordenes){
+            if(orden.getNumero() > mayor){
+                mayor = orden.getNumero();
+            }
+        }
+        return mayor + 1;
+    }
 }
