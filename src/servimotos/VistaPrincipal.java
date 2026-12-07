@@ -7,6 +7,7 @@ import servimotos.administracion.modelo.Empleado;
 import servimotos.administracion.vista.VistaSesion;
 import servimotos.clientes.vista.VistaClientes;
 import servimotos.ordenes.vista.VistaOrdenes;
+import servimotos.Reportes.VistaReportes;
 
 public class VistaPrincipal {
 
@@ -14,9 +15,13 @@ public class VistaPrincipal {
     private VistaSesion vistaSesion;
     private VistaClientes vistaClientes;
     private VistaOrdenes vistaOrdenes;
+    private VistaReportes vistaReportes;
 
     public VistaPrincipal(Scanner teclado, VistaSesion vistaSesion, VistaClientes vistaClientes,
-            VistaOrdenes vistaOrdenes) {
+            VistaOrdenes vistaOrdenes, VistaReportes vistaReportes) {
+
+        this.vistaReportes = vistaReportes;
+
         this.teclado = teclado;
         this.vistaSesion = vistaSesion;
         this.vistaClientes = vistaClientes;
@@ -70,8 +75,10 @@ public class VistaPrincipal {
             System.out.println("2. Registrar motocicleta");
             System.out.println("3. Buscar cliente o motocicleta");
             System.out.println("4. Abrir orden de trabajo");
-            System.out.println("5. Elaborar la cotizacion");
-            System.out.println("6. Registrar respuesta del cliente a la cotizacion");
+            System.out.println("5. Elaborar cotización");
+            System.out.println("6. Registrar respuesta del cliente a la cotización");
+            System.out.println("7. Registrar autorización de datos");
+            System.out.println("8. Generar reporte por flota");
             System.out.println("0. Cerrar sesión");
             System.out.print("Opción: ");
 
@@ -100,9 +107,17 @@ public class VistaPrincipal {
             if(opcion.equals("5")){
                 vistaOrdenes.elaborarCotizacion();
             }
-            
-            if(opcion.equals("6")){
+
+            if (opcion.equals("6")) {
                 vistaOrdenes.registrarRespuestaDelCliente();
+            }
+
+            if (opcion.equals("7")) {
+                vistaClientes.gestionarAutorizacion();
+            }
+
+            if (opcion.equals("8")) {
+                vistaReportes.mostrarReporte();
             }
         }
     }
