@@ -8,6 +8,7 @@ import servimotos.almacen.modelo.Repuesto;
 import servimotos.almacen.servicios.ServicioAlmacen;
 import servimotos.facturacion.servicios.ServicioFacturacion;
 import servimotos.ordenes.modelo.Cotizacion;
+import servimotos.ordenes.modelo.EstadoOrden;
 import servimotos.ordenes.modelo.LineaDeCotizacion;
 import servimotos.ordenes.modelo.LineaDeRepuesto;
 import servimotos.ordenes.modelo.OrdenDeTrabajo;
@@ -104,5 +105,18 @@ public class ServicioOrdenes {
             throw new IllegalArgumentException("No existe la orden numero " + numero);
         }
         return orden;
+    }
+        public List<OrdenDeTrabajo> ordenesCerradas(String placa, LocalDate desde, LocalDate hasta) {
+        List<OrdenDeTrabajo> resultado = new java.util.ArrayList<>();
+        for (OrdenDeTrabajo o : repositorioOrdenes.listar()) {
+            if (o.getMotocicleta().getPlaca().equalsIgnoreCase(placa)
+                    && o.getEstado() == EstadoOrden.TERMINADA
+                    && o.getFechaTerminacion() != null
+                    && !o.getFechaTerminacion().isBefore(desde)
+                    && !o.getFechaTerminacion().isAfter(hasta)) {
+                resultado.add(o);
+            }
+        }
+        return resultado;
     }
 }
