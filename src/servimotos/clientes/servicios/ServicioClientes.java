@@ -90,4 +90,7 @@ public class ServicioClientes {
         return coincidencias;
     }
     //la orden necesita saber de quien es la moto
+    public Cliente buscarPorPlaca(String placa){
+        return buscarPropietario(placa);
+    }
 }
