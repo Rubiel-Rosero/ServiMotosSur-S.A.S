@@ -68,8 +68,9 @@ public class VistaPrincipal {
             System.out.println("--------- Menú ---------");
             System.out.println("1. Registrar cliente");
             System.out.println("2. Registrar motocicleta");
-            System.out.println("3. Registrar respuesta del cliente a la cotización");
+            System.out.println("3. Buscar cliente o motocicleta");
             System.out.println("4. Elaborar cotización");
+            System.out.println("5. Registrar respuesta del cliente a la cotizacion");
             System.out.println("0. Cerrar sesión");
             System.out.print("Opción: ");
 
@@ -88,11 +89,15 @@ public class VistaPrincipal {
             }
 
             if (opcion.equals("3")) {
-                vistaOrdenes.registrarRespuestaDelCliente();
+                vistaClientes.buscarClienteOMoto();
             }
 
             if (opcion.equals("4")) {
                 vistaOrdenes.elaborarCotizacion();
+            }
+
+            if(opcion.equals("5")){
+                vistaOrdenes.registrarRespuestaDelCliente();
             }
         }
     }
