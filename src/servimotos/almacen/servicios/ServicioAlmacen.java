@@ -16,6 +16,8 @@ public class ServicioAlmacen {
     }
 
     // Consulta la existencia disponible de un repuesto en la sede.
+    // Supuesto MVP (deuda tecnica RN-14): se recibe la sede por contrato, pero el
+    // MVP maneja un unico inventario global sin discriminar existencias por sede.
     public int consultarExistencia(String codigo, Sede sede) {
         Repuesto repuesto = repositorioRepuestos.buscar(codigo);
         if (repuesto == null) {
