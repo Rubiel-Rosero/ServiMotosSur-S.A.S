@@ -14,6 +14,7 @@ public class Cliente {
     private LocalDate clienteDesde;
     private List<Motocicleta> motocicletas;
     private boolean autorizacionTratamientoDatos;
+    private Autorizacion autorizacion;
 
     public Cliente(String documento, String nombre, String telefono, String direccion, TipoCliente tipo, String contactoFlota, Integer plazoDePagoDias, LocalDate clienteDesde) {
         this.documento = documento;
@@ -64,6 +65,20 @@ public class Cliente {
         this.autorizacionTratamientoDatos = true;
     }
 
+    public Autorizacion registrarAutorizacion(MedioAutorizacion medio, List<String> finalidades, LocalDate fecha) {
+        this.autorizacion = new Autorizacion(medio, finalidades, fecha);
+        this.autorizacionTratamientoDatos = true;
+        return this.autorizacion;
+    }
+
+    public Autorizacion getAutorizacion() {
+        return autorizacion;
+    }
+
+    public boolean tieneAutorizacionVigente(LocalDate hoy) {
+        return autorizacion != null && autorizacion.estaVigente(hoy);
+    }
+
     // Las empresas de flota pagan a credito y tienen persona de contacto.
     public boolean esFlota() {
         return tipo == TipoCliente.FLOTA;
@@ -71,6 +86,15 @@ public class Cliente {
 
     public void agregarMotocicleta(Motocicleta m) {
         motocicletas.add(m);
+    }
+
+    public Motocicleta getMotocicleta(String placa) {
+        for (Motocicleta motocicleta : motocicletas) {
+            if (motocicleta.tienePlaca(placa)) {
+                return motocicleta;
+            }
+        }
+        return null;
     }
 
     public boolean tieneMoto(String placa) {
