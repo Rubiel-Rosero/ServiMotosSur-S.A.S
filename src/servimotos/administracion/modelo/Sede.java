@@ -11,11 +11,15 @@ public enum Sede {
         this.haceTrabajoDeMotor = haceTrabajoDeMotor;
     }
 
-    public boolean tienePasillo() {
+    public boolean tienePasillo(){
         return tienePasillo;
     }
 
-    public boolean haceTrabajoDeMotor() {
+    public boolean isTienePasillo() {
+        return tienePasillo;
+    }
+
+    public boolean isHaceTrabajoDeMotor() {
         return haceTrabajoDeMotor;
     }
 }

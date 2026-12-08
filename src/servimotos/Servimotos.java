@@ -15,9 +15,13 @@ import servimotos.clientes.vista.VistaClientes;
 import servimotos.datosArranque.DatosArranque;
 import servimotos.facturacion.servicios.ServicioFacturacion;
 import servimotos.ordenes.controlador.ControladorOrdenes;
+import servimotos.ordenes.persistencia.RepositorioBahias;
 import servimotos.ordenes.persistencia.RepositorioOrdenes;
 import servimotos.ordenes.servicios.ServicioOrdenes;
 import servimotos.ordenes.vista.VistaOrdenes;
+import servimotos.Reportes.ControladorReportes;
+import servimotos.Reportes.ServicioReportes;
+import servimotos.Reportes.VistaReportes;
 
 public class Servimotos {
 
@@ -28,9 +32,10 @@ public class Servimotos {
         RepositorioClientes repositorioClientes = new RepositorioClientes();
         RepositorioRepuestos repositorioRepuestos = new RepositorioRepuestos();
         RepositorioOrdenes repositorioOrdenes = new RepositorioOrdenes();
+        RepositorioBahias repositorioBahias = new RepositorioBahias();
 
         DatosArranque datosArranque = new DatosArranque(repositorioEmpleado, repositorioClientes,
-                repositorioRepuestos, repositorioOrdenes);
+                repositorioRepuestos, repositorioOrdenes, repositorioBahias);
         datosArranque.cargarDatosDeArranque();
 
         ServicioAdministracion servicioAdministracion = new ServicioAdministracion(repositorioEmpleado);
@@ -44,12 +49,15 @@ public class Servimotos {
         ServicioAlmacen servicioAlmacen = new ServicioAlmacen(repositorioRepuestos);
         ServicioFacturacion servicioFacturacion = new ServicioFacturacion();
         ServicioOrdenes servicioOrdenes = new ServicioOrdenes(repositorioOrdenes, servicioAlmacen,
-                servicioFacturacion);
-        servicioOrdenes.configurarRepositorioClientes(repositorioClientes);
+                servicioFacturacion, servicioClientes, servicioAdministracion, repositorioBahias);
         ControladorOrdenes controladorOrdenes = new ControladorOrdenes(servicioOrdenes);
         VistaOrdenes vistaOrdenes = new VistaOrdenes(controladorOrdenes, vistaClientes, teclado);
 
-        VistaPrincipal vistaPrincipal = new VistaPrincipal(teclado, vistaSesion, vistaClientes, vistaOrdenes);
+        ServicioReportes servicioReportes = new ServicioReportes(servicioClientes, servicioOrdenes);
+        ControladorReportes controladorReportes = new ControladorReportes(servicioReportes);
+        VistaReportes vistaReportes = new VistaReportes(controladorReportes, teclado);
+
+        VistaPrincipal vistaPrincipal = new VistaPrincipal(teclado, vistaSesion, vistaClientes, vistaOrdenes, vistaReportes);
         vistaPrincipal.iniciar();
     }
 }

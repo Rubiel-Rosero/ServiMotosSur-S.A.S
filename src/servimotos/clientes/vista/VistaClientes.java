@@ -5,7 +5,11 @@ import servimotos.clientes.modelo.ClienteYaRegistradoException;
 import servimotos.clientes.modelo.Motocicleta;
 import servimotos.clientes.modelo.PlacaYaRegistradaException;
 import servimotos.clientes.modelo.TipoCliente;
-
+import servimotos.clientes.modelo.Autorizacion;
+import servimotos.clientes.modelo.ClienteNoRegistradoException;
+import servimotos.clientes.modelo.MedioAutorizacion;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 // Lo que el asesor ve y escribe en pantalla.
@@ -101,13 +105,65 @@ public class VistaClientes {
         }
     }
 
-    public void buscarClienteOMotocicleta(){
+        public void buscarClienteOMotocicleta() {
         System.out.println();
         System.out.println("-------------- Buscar cliente o motocicleta --------------");
-        
-        Cliente c =buscarClienteOMoto();
-        if(c != null){
+
+        Cliente c = buscarClienteOMoto();
+        if (c != null) {
             mostrarCliente(c);
+        }
+    }
+         public void gestionarAutorizacion() {
+        System.out.println("\n--------- Autorizacion datos ---------");
+        System.out.print("Documento: ");
+        String documento = teclado.nextLine().trim();
+
+        try {
+            Cliente c = controladorClientes.buscarCliente(documento);
+            if (c.tieneAutorizacionVigente(LocalDate.now())) {
+                System.out.println("Ya tiene autorizacion vigente: " + c.getAutorizacion());
+                return;
+            }
+            System.out.println("No tiene autorizacion vigente. Se va a registrar una nueva.");
+            MedioAutorizacion medio = leerMedio();
+            System.out.print("Finalidades aceptadas (separadas por coma): ");
+            List<String> finalidades = leerFinalidades();
+            if (finalidades.isEmpty()) {
+                System.out.println("Debe indicar al menos una finalidad.");
+                return;
+            }
+            Autorizacion a = controladorClientes.registrarAutorizacion(documento, medio, finalidades);
+            System.out.println("Autorizacion registrada: " + a);
+        } catch (ClienteNoRegistradoException ex) {
+            System.out.println("Ese cliente no esta registrado.");
+        }
+    }
+
+    private List<String> leerFinalidades() {
+        String entrada = teclado.nextLine().trim();
+        List<String> finalidades = new ArrayList<>();
+        if (entrada.isEmpty()) {
+            return finalidades;
+        }
+        for (String parte : entrada.split(",")) {
+            String limpia = parte.trim();
+            if (!limpia.isEmpty()) {
+                finalidades.add(limpia);
+            }
+        }
+        return finalidades;
+    }
+
+    private MedioAutorizacion leerMedio() {
+        System.out.println("Medio (1 presencial, 2 telefonica, 3 correo, 4 formulario web): ");
+        while (true) {
+            String op = teclado.nextLine().trim();
+            if (op.equals("1")) return MedioAutorizacion.PRESENCIAL;
+            if (op.equals("2")) return MedioAutorizacion.TELEFONICA;
+            if (op.equals("3")) return MedioAutorizacion.CORREO;
+            if (op.equals("4")) return MedioAutorizacion.FORMULARIO_WEB;
+            System.out.print("Escoja 1 a 4: ");
         }
     }
     private void mostrarCliente(Cliente c){

@@ -3,21 +3,28 @@ package servimotos.ordenes.servicios;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+
+import servimotos.administracion.modelo.Empleado;
+import servimotos.administracion.modelo.Sede;
+import servimotos.administracion.servicios.ServicioAdministracion;
 import servimotos.almacen.modelo.ExistenciaInsuficienteException;
 import servimotos.almacen.modelo.Repuesto;
 import servimotos.almacen.servicios.ServicioAlmacen;
+import servimotos.clientes.modelo.Cliente;
+import servimotos.clientes.servicios.ServicioClientes;
 import servimotos.facturacion.servicios.ServicioFacturacion;
+import servimotos.ordenes.modelo.AsignacionNoPermitidaException;
+import servimotos.ordenes.modelo.AutorizacionNoVigenteExcepcion;
+import servimotos.ordenes.modelo.Bahia;
 import servimotos.ordenes.modelo.Cotizacion;
+import servimotos.ordenes.modelo.EstadoOrden;
 import servimotos.ordenes.modelo.LineaDeCotizacion;
 import servimotos.ordenes.modelo.LineaDeRepuesto;
 import servimotos.ordenes.modelo.OrdenDeTrabajo;
+import servimotos.ordenes.persistencia.RepositorioBahias;
 import servimotos.ordenes.persistencia.RepositorioOrdenes;
-import servimotos.administracion.modelo.Sede;
-import servimotos.clientes.modelo.Cliente;
-import servimotos.clientes.modelo.Motocicleta;
-import servimotos.clientes.persistencia.RepositorioClientes;
-import servimotos.ordenes.modelo.AutorizacionNoVigenteExcepcion;
 import servimotos.ordenes.modelo.NivelCombustible;
+
 
 // Coordina el caso: busca la orden, le pide el cambio, manda a apartar al
 // almacen y guarda. No revisa ninguna regla del negocio: eso lo hacen la
@@ -25,55 +32,35 @@ import servimotos.ordenes.modelo.NivelCombustible;
 public class ServicioOrdenes {
 
     private RepositorioOrdenes repositorioOrdenes;
-    private RepositorioClientes repositorioClientes;
     private ServicioAlmacen servicioAlmacen;
     private ServicioFacturacion servicioFacturacion;
+    private ServicioClientes servicioClientes;
+    private ServicioAdministracion servicioAdministracion;
+    private RepositorioBahias repositorioBahias;
 
     public ServicioOrdenes(RepositorioOrdenes repositorioOrdenes,
-            ServicioAlmacen servicioAlmacen) {
-        this(repositorioOrdenes, servicioAlmacen, new ServicioFacturacion());
+            ServicioAlmacen servicioAlmacen, ServicioFacturacion servicioFacturacion,
+            ServicioClientes servicioClientes, ServicioAdministracion servicioAdministracion) {
+        this(repositorioOrdenes, servicioAlmacen, servicioFacturacion, servicioClientes,
+                servicioAdministracion, null);
     }
 
     public ServicioOrdenes(RepositorioOrdenes repositorioOrdenes,
-            ServicioAlmacen servicioAlmacen,
-            ServicioFacturacion servicioFacturacion) {
+            ServicioAlmacen servicioAlmacen, ServicioFacturacion servicioFacturacion,
+            ServicioClientes servicioClientes, ServicioAdministracion servicioAdministracion,
+            RepositorioBahias repositorioBahias) {
         this.repositorioOrdenes = repositorioOrdenes;
         this.servicioAlmacen = servicioAlmacen;
         this.servicioFacturacion = servicioFacturacion;
+        this.servicioClientes = servicioClientes;
+        this.servicioAdministracion = servicioAdministracion;
+        this.repositorioBahias = repositorioBahias;
     }
 
-    public void configurarRepositorioClientes(RepositorioClientes repositorioClientes) {
-        this.repositorioClientes = repositorioClientes;
-    }
-
-    public OrdenDeTrabajo abrirOrden(String placa, String motivo, int kilometraje,
-            NivelCombustible nivel, String accesorios, boolean clienteEspera,
-            String posicionPasillo, Sede sede) {
-        if (repositorioClientes == null) {
-            throw new IllegalStateException("El repositorio de clientes no esta configurado");
-        }
-
-        Cliente cliente = repositorioClientes.buscarPorPlaca(placa);
-        if (cliente == null) {
-            throw new IllegalArgumentException("No existe una motocicleta con la placa " + placa);
-        }
-        if (!cliente.tieneAutorizacionTratamientoDatos()) {
-            throw new AutorizacionNoVigenteExcepcion(cliente);
-        }
-
-        Motocicleta motocicleta = null;
-        for (Motocicleta moto : cliente.getMotocicletas()) {
-            if (moto.tienePlaca(placa)) {
-                motocicleta = moto;
-                break;
-            }
-        }
-
-        int numero = repositorioOrdenes.listar().size() + 1;
-        OrdenDeTrabajo orden = new OrdenDeTrabajo(numero, LocalDate.now(), cliente, motocicleta,
-                motivo, kilometraje, nivel, accesorios, clienteEspera, sede, posicionPasillo);
-        repositorioOrdenes.guardar(orden);
-        return orden;
+    public void configurarDependenciasAsignacion(RepositorioBahias repositorioBahias,
+            ServicioAdministracion servicioAdministracion) {
+        this.repositorioBahias = repositorioBahias;
+        this.servicioAdministracion = servicioAdministracion;
     }
 
     // CU-13 Elaborar cotizacion.
@@ -144,6 +131,87 @@ public class ServicioOrdenes {
         if (orden == null) {
             throw new IllegalArgumentException("No existe la orden numero " + numero);
         }
+        return orden;
+    }
+        public List<OrdenDeTrabajo> ordenesCerradas(String placa, LocalDate desde, LocalDate hasta) {
+        List<OrdenDeTrabajo> resultado = new java.util.ArrayList<>();
+        for (OrdenDeTrabajo o : repositorioOrdenes.listar()) {
+            if (o.getMotocicleta().getPlaca().equalsIgnoreCase(placa)
+                    && o.getEstado() == EstadoOrden.TERMINADA
+                    && o.getFechaTerminacion() != null
+                    && !o.getFechaTerminacion().isBefore(desde)
+                    && !o.getFechaTerminacion().isAfter(hasta)) {
+                resultado.add(o);
+            }
+        }
+        return resultado;
+    }
+
+    public OrdenDeTrabajo abrirOrden(String placa, String motivo, int kilometraje, NivelCombustible nivelCombustible, String accesorios, boolean clienteEspera, String posicionPasillo){
+        Cliente cliente = servicioClientes.buscarPorPlaca(placa);
+        if(cliente == null){
+            throw new IllegalArgumentException("La placa " + placa + " no esta registrada");
+        }
+        if(!cliente.tieneAutorizacionVigente(LocalDate.now())){
+            throw new AutorizacionNoVigenteExcepcion(cliente);
+        }
+        Empleado asesor = servicioAdministracion.empleadoActual();
+
+        OrdenDeTrabajo orden = new OrdenDeTrabajo(repositorioOrdenes.siguienteNumero(), LocalDate.now(), cliente, cliente.getMotocicleta(placa), motivo, kilometraje, nivelCombustible, accesorios, clienteEspera, asesor.getSede(), posicionPasillo);
+        repositorioOrdenes.guardar(orden);
+        return orden;
+    }
+
+    // CU-11: ordenes pendientes de asignar en la sede.
+    public List<OrdenDeTrabajo> consultarCola(Sede sede) {
+        return repositorioOrdenes.listarPendientes(sede);
+    }
+
+    public List<Bahia> listarBahias(Sede sede) {
+        if (repositorioBahias == null) {
+            return List.of();
+        }
+        return repositorioBahias.listarPorSede(sede);
+    }
+
+    // CU-11: asigna mecanico, bahia y supervisor (si aplica) a la orden.
+    public OrdenDeTrabajo asignar(int numero, String documentoMecanico, int numeroBahia,
+            String documentoSupervisor) {
+        OrdenDeTrabajo orden = buscarOrden(numero);
+
+        Empleado mecanico = (servicioAdministracion != null)
+                ? servicioAdministracion.buscarEmpleado(documentoMecanico) : null;
+
+        Empleado supervisor = null;
+        if (documentoSupervisor != null && !documentoSupervisor.isBlank()) {
+            supervisor = (servicioAdministracion != null)
+                    ? servicioAdministracion.buscarEmpleado(documentoSupervisor) : null;
+            if (supervisor == null) {
+                throw new AsignacionNoPermitidaException(
+                        "No existe un supervisor con el documento " + documentoSupervisor + ".");
+            }
+        }
+
+        Bahia bahia = (repositorioBahias != null)
+                ? repositorioBahias.buscar(numeroBahia, orden.getSede()) : null;
+
+        orden.asignar(mecanico, bahia, supervisor);
+        repositorioOrdenes.guardar(orden);
+        return orden;
+    }
+
+    // CU-16: lista ordenes activas asignadas al mecanico.
+    public List<OrdenDeTrabajo> listarAsignadas(String documentoMecanico) {
+        return repositorioOrdenes.listarPorMecanico(documentoMecanico);
+    }
+
+    // CU-16: registra avance de servicios y cierra la orden si todos los aprobados estan terminados.
+    public OrdenDeTrabajo registrarAvance(int numero, List<Integer> numerosDeLinea) {
+        OrdenDeTrabajo orden = buscarOrden(numero);
+        orden.registrarAvance(numerosDeLinea);
+        repositorioOrdenes.guardar(orden);
+        orden.cerrarTrabajo();
+        repositorioOrdenes.guardar(orden);
         return orden;
     }
 }

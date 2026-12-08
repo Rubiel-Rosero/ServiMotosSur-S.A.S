@@ -17,4 +17,17 @@ public class RepositorioEmpleado {
     public void GuardarEmpleado(Empleado empleado){
         empleados.add(empleado);
     }
+
+    // Agregado para CU-11: buscar empleado por numero de documento.
+    public Empleado buscarPorDocumento(String documento) {
+        if (documento == null) {
+            return null;
+        }
+        for (Empleado empleado : empleados) {
+            if (empleado.getDocumento().equals(documento.trim())) {
+                return empleado;
+            }
+        }
+        return null;
+    }
 }

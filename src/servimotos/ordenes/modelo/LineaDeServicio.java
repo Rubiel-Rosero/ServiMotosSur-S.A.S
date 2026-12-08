@@ -21,4 +21,9 @@ public class LineaDeServicio extends LineaDeCotizacion {
     public String getDescripcion() {
         return servicio.getNombre();
     }
+
+    // Agregado para CU-16: marca el servicio como terminado por el mecanico.
+    public void marcarTerminada() {
+        this.terminado = true;
+    }
 }

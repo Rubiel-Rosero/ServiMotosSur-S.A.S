@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Scanner;
 
 import servimotos.administracion.modelo.Empleado;
+import servimotos.administracion.modelo.Rol;
+import servimotos.administracion.modelo.Sede;
 import servimotos.almacen.modelo.Repuesto;
 import servimotos.almacen.modelo.Servicio;
 import servimotos.clientes.modelo.Cliente;
@@ -13,7 +15,9 @@ import servimotos.clientes.modelo.Motocicleta;
 import servimotos.clientes.vista.VistaClientes;
 import servimotos.ordenes.controlador.ControladorOrdenes;
 import servimotos.ordenes.modelo.AprobacionNoPermitidaException;
+import servimotos.ordenes.modelo.AsignacionNoPermitidaException;
 import servimotos.ordenes.modelo.AutorizacionNoVigenteExcepcion;
+import servimotos.ordenes.modelo.Bahia;
 import servimotos.ordenes.modelo.Cotizacion;
 import servimotos.ordenes.modelo.LineaDeCotizacion;
 import servimotos.ordenes.modelo.LineaDeRepuesto;
@@ -21,6 +25,7 @@ import servimotos.ordenes.modelo.LineaDeServicio;
 import servimotos.ordenes.modelo.NivelCombustible;
 import servimotos.ordenes.modelo.OrdenDeTrabajo;
 import servimotos.ordenes.modelo.RecepcionInvalidaExcepcion;
+import servimotos.ordenes.modelo.TrabajoSinAprobarException;
 import servimotos.ordenes.modelo.TransicionNoPermitidaException;
 
 // Lo que el asesor ve y escribe cuando el cliente responde la cotizacion.
@@ -379,8 +384,7 @@ public class VistaOrdenes {
         }
 
         try{
-            OrdenDeTrabajo orden = controladorOrdenes.abrirOrden(placa, motivo, kilometraje, nivel,
-                    accesorios, clienteEspera, posicionPasillo, asesor.getSede());
+            OrdenDeTrabajo orden = controladorOrdenes.abrirOrden(placa, motivo, kilometraje, nivel, accesorios, clienteEspera, posicionPasillo);
             System.out.println();
             System.out.println("Orden abierta. Copia para el cliente");
             mostrarOrden(orden);
@@ -454,6 +458,143 @@ public class VistaOrdenes {
             System.out.println(" Pasillo " + orden.getPosicionPasillo());
         }
     } 
+
+    // CU-11: Asignar orden a mecanico y bahia.
+    public void asignarOrdenAMecanicoYBahia(Empleado jefeTaller) {
+        System.out.println();
+        System.out.println("--------- Asignar orden a mecanico y bahia ---------");
+
+        Sede sede = (jefeTaller != null) ? jefeTaller.getSede() : Sede.SUR;
+
+        List<OrdenDeTrabajo> cola = controladorOrdenes.consultarCola(sede);
+        if (cola.isEmpty()) {
+            System.out.println("No hay ordenes pendientes por asignar en la sede " + sede + ".");
+            return;
+        }
+
+        System.out.println("Ordenes pendientes en " + sede + ":");
+        for (OrdenDeTrabajo o : cola) {
+            System.out.println("  #" + o.getNumero() + " - " + o.getMotocicleta().getPlaca()
+                    + " [" + o.getEstado() + "] (" + o.getMotivoIngreso() + ")"
+                    + (o.esClienteEspera() ? " [CLIENTE ESPERA]" : ""));
+        }
+
+        List<Bahia> bahias = controladorOrdenes.listarBahias(sede);
+        if (!bahias.isEmpty()) {
+            System.out.println("Bahias en " + sede + ":");
+            for (Bahia b : bahias) {
+                System.out.println("  " + b);
+            }
+        }
+
+        System.out.print("Numero de la orden: ");
+        int numero = leerEntero();
+
+        System.out.print("Documento del mecanico: ");
+        String documentoMecanico = teclado.nextLine().trim();
+
+        System.out.print("Numero de bahia: ");
+        int numeroBahia = leerEntero();
+
+        System.out.print("Documento del supervisor (deje vacio si no aplica): ");
+        String documentoSupervisor = teclado.nextLine().trim();
+
+        try {
+            OrdenDeTrabajo orden = controladorOrdenes.asignar(
+                    numero, documentoMecanico, numeroBahia, documentoSupervisor);
+            System.out.println("Asignacion confirmada: " + orden
+                    + " -> Mecanico: " + orden.getMecanicoAsignado().getNombre()
+                    + ", Bahia: " + orden.getBahiaAsignada().getNumero());
+        } catch (AsignacionNoPermitidaException | TransicionNoPermitidaException | IllegalArgumentException ex) {
+            System.out.println("No se pudo asignar: " + ex.getMessage());
+        }
+    }
+
+    // CU-16: Registrar avance y cierre del trabajo.
+    public void registrarAvanceYCierre(Empleado empleado) {
+        System.out.println();
+        System.out.println("--------- Registrar avance y cierre del trabajo ---------");
+
+        String documentoMecanico = obtenerDocumentoMecanico(empleado);
+        List<OrdenDeTrabajo> asignadas = controladorOrdenes.listarAsignadas(documentoMecanico);
+        if (asignadas.isEmpty()) {
+            System.out.println("No tiene ordenes activas asignadas.");
+            return;
+        }
+
+        System.out.println("Ordenes asignadas al mecanico (" + documentoMecanico + "):");
+        for (OrdenDeTrabajo o : asignadas) {
+            System.out.println("  #" + o.getNumero() + " - " + o.getMotocicleta().getPlaca()
+                    + " | Estado: " + o.getEstado());
+            if (o.getCotizacionVigente() != null) {
+                List<LineaDeCotizacion> lineas = o.getCotizacionVigente().getLineas();
+                for (int i = 0; i < lineas.size(); i++) {
+                    LineaDeCotizacion l = lineas.get(i);
+                    if (l instanceof LineaDeServicio) {
+                        LineaDeServicio ls = (LineaDeServicio) l;
+                        System.out.println("     Linea " + (i + 1) + ": " + ls.getDescripcion()
+                                + " [aprobado=" + ls.estaAprobado()
+                                + ", terminado=" + ls.estaTerminado() + "]");
+                    }
+                }
+            }
+        }
+
+        System.out.print("Numero de la orden: ");
+        int numero = leerEntero();
+        if (!estaEnLista(asignadas, numero)) {
+            System.out.println("La orden #" + numero + " no esta asignada al mecanico " + documentoMecanico + ".");
+            return;
+        }
+
+        System.out.print("Numeros de las lineas de servicio terminadas, separados por coma: ");
+        String entrada = teclado.nextLine().trim();
+        List<Integer> numerosDeLinea = new ArrayList<>();
+        if (!entrada.isEmpty()) {
+            for (String parte : entrada.split(",")) {
+                try {
+                    numerosDeLinea.add(Integer.parseInt(parte.trim()));
+                } catch (NumberFormatException ex) {
+                    System.out.println("Se ignoro \"" + parte.trim() + "\": no es un numero.");
+                }
+            }
+        }
+
+        try {
+            OrdenDeTrabajo orden = controladorOrdenes.registrarAvance(numero, numerosDeLinea);
+            System.out.println("Cierre confirmado: la orden #" + orden.getNumero()
+                    + " quedo " + orden.getEstado() + " y lista para prueba de ruta.");
+        } catch (TrabajoSinAprobarException ex) {
+            System.out.println("No se puede cerrar el trabajo: " + ex.getMessage());
+        } catch (TransicionNoPermitidaException | IllegalArgumentException ex) {
+            System.out.println("No se pudo registrar el avance: " + ex.getMessage());
+        }
+    }
+
+    private String obtenerDocumentoMecanico(Empleado empleado) {
+        if (empleado == null) {
+            System.out.print("Documento del mecanico: ");
+            return teclado.nextLine().trim();
+        }
+        boolean soloMecanico = empleado.getRoles().contains(Rol.MECANICO)
+                && !empleado.getRoles().contains(Rol.ADMINISTRADOR)
+                && !empleado.getRoles().contains(Rol.JEFE_DE_TALLER);
+        if (soloMecanico) {
+            return empleado.getDocumento();
+        }
+        System.out.print("Documento del mecanico (Enter para usar el suyo: " + empleado.getDocumento() + "): ");
+        String entrada = teclado.nextLine().trim();
+        return entrada.isEmpty() ? empleado.getDocumento() : entrada;
+    }
+
+    private boolean estaEnLista(List<OrdenDeTrabajo> ordenes, int numero) {
+        for (OrdenDeTrabajo o : ordenes) {
+            if (o.getNumero() == numero) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     private int leerEntero() {
         while (true) {

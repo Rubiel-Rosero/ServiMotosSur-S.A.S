@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import servimotos.administracion.modelo.Empleado;
 import servimotos.administracion.modelo.Sede;
 import servimotos.clientes.modelo.Cliente;
 import servimotos.clientes.modelo.Motocicleta;
@@ -26,6 +27,9 @@ public class OrdenDeTrabajo {
     private Cliente cliente;
     private Motocicleta motocicleta;
     private Cotizacion cotizacion;
+    private Empleado mecanicoAsignado;
+    private Empleado supervisor;
+    private Bahia bahiaAsignada;
 
     public OrdenDeTrabajo(int numero, LocalDate fechaIngreso, Cliente cliente,
             Motocicleta motocicleta, String motivoIngreso, int kilometraje,
@@ -37,7 +41,7 @@ public class OrdenDeTrabajo {
         if(sede.tienePasillo() && (posicionPasillo == null || posicionPasillo.trim().isEmpty())){
             throw new RecepcionInvalidaExcepcion("En la sede " + sede + " hay que indicar la posicion en el pasillo");
         }
-        if(!sede.tienePasillo() && posicionPasillo != null){
+        if(!sede.tienePasillo() && posicionPasillo != null && !posicionPasillo.trim().isEmpty()){
             throw new RecepcionInvalidaExcepcion("La sede " + sede + " no tiene pasillo");
         }
         this.numero = numero;
@@ -67,6 +71,9 @@ public class OrdenDeTrabajo {
     public LocalDate getFechaTerminacion() { return fechaTerminacion; }
     public Cliente getCliente() { return cliente; }
     public Motocicleta getMotocicleta() { return motocicleta; }
+    public Empleado getMecanicoAsignado() { return mecanicoAsignado; }
+    public Empleado getSupervisor() { return supervisor; }
+    public Bahia getBahiaAsignada() { return bahiaAsignada; }
 
     // La orden conoce su cotizacion porque la contiene.
     public Cotizacion getCotizacionVigente() {
@@ -118,6 +125,118 @@ public class OrdenDeTrabajo {
             }
         }
         return porApartar;
+    }
+
+    // Detecta si la orden requiere trabajo de motor (por motivo de ingreso o servicios cotizados).
+    public boolean requiereTrabajoDeMotor() {
+        if (motivoIngreso != null && motivoIngreso.toLowerCase().contains("motor")) {
+            return true;
+        }
+        if (cotizacion != null) {
+            for (LineaDeCotizacion linea : cotizacion.getLineas()) {
+                if (linea instanceof LineaDeServicio) {
+                    String desc = linea.getDescripcion();
+                    if (desc != null && desc.toLowerCase().contains("motor")) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    // CU-11: asigna mecanico, bahia y supervisor (si es aprendiz).
+    // Permite asignar una orden recien abierta (Abierta -> Asignada) o ya aprobada sin asignar.
+    public void asignar(Empleado mecanico, Bahia bahia, Empleado supervisor) {
+        boolean puedeAsignar = (estado == EstadoOrden.ABIERTA || estado == EstadoOrden.APROBADA)
+                && mecanicoAsignado == null && bahiaAsignada == null;
+        if (!puedeAsignar) {
+            throw new TransicionNoPermitidaException(estado, "asignar");
+        }
+        if (mecanico == null) {
+            throw new AsignacionNoPermitidaException("No existe un mecanico con ese documento.");
+        }
+        if (bahia == null || bahia.getSede() != this.sede) {
+            throw new AsignacionNoPermitidaException("La bahia indicada no existe en la sede " + this.sede + ".");
+        }
+        if (bahia.isOcupada()) {
+            throw new AsignacionNoPermitidaException("La bahia " + bahia.getNumero() + " ya se encuentra ocupada.");
+        }
+        // RN-19 / RN-21: trabajo de motor solo en la bahia 5 de Sede SUR.
+        if (requiereTrabajoDeMotor() && !bahia.admiteTrabajoDeMotor()) {
+            throw new AsignacionNoPermitidaException(
+                    "Regla RN-12: el trabajo de motor solo puede realizarse en la bahia 5 de la Sede Sur.");
+        }
+        // RN-20: aprendiz requiere supervisor asignado (que no sea aprendiz ni el mismo).
+        if (mecanico.isEsAprendiz() && supervisor == null) {
+            throw new AsignacionNoPermitidaException(
+                    "Regla RN-11: un mecanico aprendiz requiere un supervisor asignado.");
+        }
+        if (supervisor != null && supervisor.isEsAprendiz()) {
+            throw new AsignacionNoPermitidaException("El supervisor asignado no puede ser un aprendiz.");
+        }
+        if (supervisor != null && supervisor.getDocumento().equals(mecanico.getDocumento())) {
+            throw new AsignacionNoPermitidaException("Un mecanico no puede ser su propio supervisor.");
+        }
+
+        this.mecanicoAsignado = mecanico;
+        this.bahiaAsignada = bahia;
+        this.supervisor = supervisor;
+        bahia.ocupar();
+        if (this.estado == EstadoOrden.ABIERTA) {
+            this.estado = EstadoOrden.ASIGNADA;
+        }
+    }
+
+    // CU-16: marca como terminadas las lineas de servicio aprobadas indicadas.
+    public void registrarAvance(List<Integer> numerosDeLinea) {
+        if (estado != EstadoOrden.APROBADA) {
+            throw new TransicionNoPermitidaException(estado, "registrar avance");
+        }
+        if (cotizacion == null || numerosDeLinea == null) {
+            return;
+        }
+        List<LineaDeCotizacion> lineas = cotizacion.getLineas();
+        List<LineaDeServicio> porMarcar = new ArrayList<>();
+        for (int num : numerosDeLinea) {
+            int indice = num - 1;
+            if (indice >= 0 && indice < lineas.size()) {
+                LineaDeCotizacion linea = lineas.get(indice);
+                if (linea instanceof LineaDeServicio) {
+                    if (!linea.estaAprobado()) {
+                        throw new TrabajoSinAprobarException(
+                                "El servicio \"" + linea.getDescripcion() + "\" no esta aprobado por el cliente.");
+                    }
+                    porMarcar.add((LineaDeServicio) linea);
+                }
+            }
+        }
+        for (LineaDeServicio ls : porMarcar) {
+            ls.marcarTerminada();
+        }
+    }
+
+    // CU-16: Aprobada -> Terminada. Verifica que todos los servicios aprobados esten terminados.
+    public void cerrarTrabajo() {
+        if (estado != EstadoOrden.APROBADA) {
+            throw new TransicionNoPermitidaException(estado, "cerrar trabajo");
+        }
+        if (cotizacion != null) {
+            for (LineaDeCotizacion linea : cotizacion.getLineas()) {
+                if (linea.estaAprobado() && linea instanceof LineaDeServicio) {
+                    LineaDeServicio ls = (LineaDeServicio) linea;
+                    if (!ls.estaTerminado()) {
+                        throw new TrabajoSinAprobarException(
+                                "Aun falta terminar el servicio aprobado: " + ls.getDescripcion());
+                    }
+                }
+            }
+        }
+        if (bahiaAsignada != null) {
+            bahiaAsignada.liberar();
+        }
+        this.fechaTerminacion = LocalDate.now();
+        this.estado = EstadoOrden.TERMINADA;
     }
 
     @Override

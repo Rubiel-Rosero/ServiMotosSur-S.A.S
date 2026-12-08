@@ -7,6 +7,7 @@ import servimotos.administracion.modelo.Empleado;
 import servimotos.administracion.vista.VistaSesion;
 import servimotos.clientes.vista.VistaClientes;
 import servimotos.ordenes.vista.VistaOrdenes;
+import servimotos.Reportes.VistaReportes;
 
 public class VistaPrincipal {
 
@@ -14,9 +15,13 @@ public class VistaPrincipal {
     private VistaSesion vistaSesion;
     private VistaClientes vistaClientes;
     private VistaOrdenes vistaOrdenes;
+    private VistaReportes vistaReportes;
 
     public VistaPrincipal(Scanner teclado, VistaSesion vistaSesion, VistaClientes vistaClientes,
-            VistaOrdenes vistaOrdenes) {
+            VistaOrdenes vistaOrdenes, VistaReportes vistaReportes) {
+
+        this.vistaReportes = vistaReportes;
+
         this.teclado = teclado;
         this.vistaSesion = vistaSesion;
         this.vistaClientes = vistaClientes;
@@ -68,9 +73,14 @@ public class VistaPrincipal {
             System.out.println("--------- Menú ---------");
             System.out.println("1. Registrar cliente");
             System.out.println("2. Registrar motocicleta");
-            System.out.println("3. Registrar respuesta del cliente a la cotización");
-            System.out.println("4. Elaborar cotización");
-            System.out.println("5. Abrir orden de trabajo");
+            System.out.println("3. Buscar cliente o motocicleta");
+            System.out.println("4. Abrir orden de trabajo");
+            System.out.println("5. Elaborar cotización");
+            System.out.println("6. Registrar respuesta del cliente a la cotización");
+            System.out.println("7. Registrar autorización de datos");
+            System.out.println("8. Generar reporte por flota");
+            System.out.println("9. Asignar orden a mecánico y bahía");
+            System.out.println("10. Registrar avance y cierre del trabajo");
             System.out.println("0. Cerrar sesión");
             System.out.print("Opción: ");
 
@@ -89,15 +99,35 @@ public class VistaPrincipal {
             }
 
             if (opcion.equals("3")) {
-                vistaOrdenes.registrarRespuestaDelCliente();
+                vistaClientes.buscarClienteOMotocicleta();
             }
 
             if (opcion.equals("4")) {
+                vistaOrdenes.abrirOrden(empleado);
+            }
+
+            if(opcion.equals("5")){
                 vistaOrdenes.elaborarCotizacion();
             }
 
-            if (opcion.equals("5")) {
-                vistaOrdenes.abrirOrden(empleado);
+            if (opcion.equals("6")) {
+                vistaOrdenes.registrarRespuestaDelCliente();
+            }
+
+            if (opcion.equals("7")) {
+                vistaClientes.gestionarAutorizacion();
+            }
+
+            if (opcion.equals("8")) {
+                vistaReportes.mostrarReporte();
+            }
+
+            if (opcion.equals("9")) {
+                vistaOrdenes.asignarOrdenAMecanicoYBahia(empleado);
+            }
+
+            if (opcion.equals("10")) {
+                vistaOrdenes.registrarAvanceYCierre(empleado);
             }
         }
     }

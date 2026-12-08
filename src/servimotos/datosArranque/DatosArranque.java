@@ -20,6 +20,8 @@ import servimotos.ordenes.modelo.LineaDeRepuesto;
 import servimotos.ordenes.modelo.LineaDeServicio;
 import servimotos.ordenes.modelo.NivelCombustible;
 import servimotos.ordenes.modelo.OrdenDeTrabajo;
+import servimotos.ordenes.modelo.Bahia;
+import servimotos.ordenes.persistencia.RepositorioBahias;
 import servimotos.ordenes.persistencia.RepositorioOrdenes;
 
 // Datos de ejemplo para poder probar la aplicacion sin registrarlo todo a mano.
@@ -30,20 +32,31 @@ public class DatosArranque {
     private RepositorioClientes repositorioClientes;
     private RepositorioRepuestos repositorioRepuestos;
     private RepositorioOrdenes repositorioOrdenes;
+    private RepositorioBahias repositorioBahias;
 
     public DatosArranque(RepositorioEmpleado repositorioEmpleados,
         RepositorioClientes repositorioClientes,
         RepositorioRepuestos repositorioRepuestos,
         RepositorioOrdenes repositorioOrdenes) {
+        this(repositorioEmpleados, repositorioClientes, repositorioRepuestos, repositorioOrdenes, null);
+    }
+
+    public DatosArranque(RepositorioEmpleado repositorioEmpleados,
+        RepositorioClientes repositorioClientes,
+        RepositorioRepuestos repositorioRepuestos,
+        RepositorioOrdenes repositorioOrdenes,
+        RepositorioBahias repositorioBahias) {
         this.repositorioEmpleados = repositorioEmpleados;
         this.repositorioClientes = repositorioClientes;
         this.repositorioRepuestos = repositorioRepuestos;
         this.repositorioOrdenes = repositorioOrdenes;
+        this.repositorioBahias = repositorioBahias;
     }
 
     public void cargarDatosDeArranque() {
         cargarEmpleados();
         cargarRepuestos();
+        cargarBahias();
         cargarOrdenCotizada();
         cargarOrdenAbierta();
     }
@@ -51,6 +64,26 @@ public class DatosArranque {
     public void cargarEmpleados() {
         empleado("samuel", "110841", "samuelcp3", EnumSet.of(Rol.ADMINISTRADOR), Sede.SUR,
                 List.of("administracion", "contabilidad"), true);
+        empleado("Carlos Mendoza", "3344", "carlosm", EnumSet.of(Rol.MECANICO), Sede.SUR,
+                List.of("motor", "frenos"), false);
+        empleado("Luis Rojas", "5566", "luisr", EnumSet.of(Rol.MECANICO), Sede.SUR,
+                List.of("mantenimiento"), true);
+        empleado("Wilmar Diaz", "7788", "wilmard", EnumSet.of(Rol.JEFE_DE_TALLER), Sede.SUR,
+                List.of("supervision", "motor"), false);
+    }
+
+    private void cargarBahias() {
+        if (repositorioBahias == null) {
+            return;
+        }
+        // Sede SUR: bahias 1 a 5; solo la bahia 5 admite trabajos de motor (RN-19 / RN-21).
+        for (int i = 1; i <= 5; i++) {
+            repositorioBahias.guardar(new Bahia(i, Sede.SUR, i == 5));
+        }
+        // Sede YUMBO: bahias sin trabajo de motor.
+        for (int i = 1; i <= 2; i++) {
+            repositorioBahias.guardar(new Bahia(i, Sede.YUMBO, false));
+        }
     }
 
     private void empleado(String nombre, String documento, String usuario, EnumSet<Rol> roles,
@@ -71,7 +104,6 @@ public class DatosArranque {
     private void cargarOrdenCotizada() {
         Cliente cliente = new Cliente("1144", "Ana Marin", "3001112233", "Cra 5 # 10-20",
                 TipoCliente.PARTICULAR, null, null, LocalDate.now().minusMonths(6));
-        cliente.registrarAutorizacionTratamientoDatos();
         Motocicleta moto = new Motocicleta("ABC12D", "Bajaj", "Pulsar NS", 200, "Rojo",
                 "MOT-9001", "CHA-9001");
         cliente.agregarMotocicleta(moto);
@@ -97,7 +129,6 @@ public class DatosArranque {
     private void cargarOrdenAbierta() {
         Cliente cliente = new Cliente("2255", "Carlos Perez", "3104445566", "Calle 10 # 20-30",
                 TipoCliente.PARTICULAR, null, null, LocalDate.now().minusMonths(3));
-        cliente.registrarAutorizacionTratamientoDatos();
         Motocicleta moto = new Motocicleta("XYZ98E", "Yamaha", "FZ 25", 250, "Negro",
                 "MOT-7002", "CHA-7002");
         cliente.agregarMotocicleta(moto);
