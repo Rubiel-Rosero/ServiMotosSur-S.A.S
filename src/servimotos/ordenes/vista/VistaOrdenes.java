@@ -4,15 +4,23 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+
+import servimotos.administracion.modelo.Empleado;
 import servimotos.almacen.modelo.Repuesto;
 import servimotos.almacen.modelo.Servicio;
+import servimotos.clientes.modelo.Cliente;
+import servimotos.clientes.modelo.Motocicleta;
+import servimotos.clientes.vista.VistaClientes;
 import servimotos.ordenes.controlador.ControladorOrdenes;
 import servimotos.ordenes.modelo.AprobacionNoPermitidaException;
+import servimotos.ordenes.modelo.AutorizacionNoVigenteExcepcion;
 import servimotos.ordenes.modelo.Cotizacion;
 import servimotos.ordenes.modelo.LineaDeCotizacion;
 import servimotos.ordenes.modelo.LineaDeRepuesto;
 import servimotos.ordenes.modelo.LineaDeServicio;
+import servimotos.ordenes.modelo.NivelCombustible;
 import servimotos.ordenes.modelo.OrdenDeTrabajo;
+import servimotos.ordenes.modelo.RecepcionInvalidaExcepcion;
 import servimotos.ordenes.modelo.TransicionNoPermitidaException;
 
 // Lo que el asesor ve y escribe cuando el cliente responde la cotizacion.
@@ -20,9 +28,11 @@ public class VistaOrdenes {
 
     private ControladorOrdenes controladorOrdenes;
     private Scanner teclado;
+    private VistaClientes vistaClientes;
 
-    public VistaOrdenes(ControladorOrdenes controladorOrdenes, Scanner teclado) {
+    public VistaOrdenes(ControladorOrdenes controladorOrdenes, VistaClientes vistaClientes, Scanner teclado) {
         this.controladorOrdenes = controladorOrdenes;
+        this.vistaClientes = vistaClientes;
         this.teclado = teclado;
     }
 
@@ -47,7 +57,7 @@ public class VistaOrdenes {
             System.out.println("Cotizacion elaborada.");
             mostrarCotizacion(cotizacion);
             mostrarPendientesPorPedir(cotizacion);
-        } catch (IllegalArgumentException ex) {
+        } catch (IllegalArgumentException | TransicionNoPermitidaException ex) {
             System.out.println();
             System.out.println("No se pudo elaborar la cotizacion: " + ex.getMessage());
         }
@@ -216,6 +226,9 @@ public class VistaOrdenes {
         for (int i = 0; i < lineas.size(); i++) {
             System.out.println("  " + (i + 1) + ") " + lineas.get(i));
         }
+        if (cotizacion.getDescuento() != null && cotizacion.getDescuento() > 0) {
+            System.out.println("  Descuento flota: -$" + cotizacion.getDescuento());
+        }
         System.out.println("  Total: $" + cotizacion.getTotal());
         System.out.println("  Emitida el " + cotizacion.getFechaEmision()
                 + ", vence el " + cotizacion.getFechaVencimiento());
@@ -328,6 +341,118 @@ public class VistaOrdenes {
             System.out.println("Escoja 1, 2 o 3.");
         }
     }
+    //Cu-09 Abrir orden de trabajo
+    public void abrirOrden(Empleado asesor){
+        System.out.println();
+        System.out.println("------------- Abrir orden de trabajo -----------");
+        
+        //mensaje 2
+        Cliente cliente = vistaClientes.buscarClienteOMoto();
+        if(cliente == null){
+            return;
+        }
+
+        String placa = escogerPlaca(cliente);
+        if(placa == null){
+            System.out.println("Ese cliente no tiene motocicleta registradas");
+            return;
+        }
+
+        System.out.println("Motivo de ingreso, en las palabras del cliente");
+        String motivo = teclado.nextLine().trim();
+
+        System.out.println("Kilometraje: ");
+        int kilometraje = leerEntero();
+
+        NivelCombustible nivel = leerNivelCombustible();
+
+        System.out.println("Accesorios que entrega: ");
+        String accesorios = teclado.nextLine().trim();
+
+        boolean clienteEspera = leerSiNo("El cliente espera en el taller");
+
+        //la posicion del pasillo solo preguntara donde hay pasillo
+        String posicionPasillo = null;
+        if(asesor.getSede().tienePasillo()){
+            System.out.println("Posicion en el pasillo: ");
+            posicionPasillo = teclado.nextLine().trim();
+        }
+
+        try{
+            OrdenDeTrabajo orden = controladorOrdenes.abrirOrden(placa, motivo, kilometraje, nivel, accesorios, clienteEspera, posicionPasillo);
+            System.out.println();
+            System.out.println("Orden abierta. Copia para el cliente");
+            mostrarOrden(orden);
+        }catch (AutorizacionNoVigenteExcepcion ex){
+            System.out.println();
+            System.out.println("No se puede abrir la orden: " + ex.getCliente().getNombre() + " no tiene autorizacion de tratamiento de datos vigente");
+            System.out.println("Registrala primero con la opcion de autorizacion");
+        }catch (RecepcionInvalidaExcepcion ex){
+            System.out.println();
+            System.out.println("No se puede abrir la orden: " + ex.getMessage());
+        }catch (IllegalArgumentException ex){
+            System.out.println();
+            System.out.println(ex.getMessage());
+        }
+    }
+
+    private String escogerPlaca(Cliente cliente){
+        List<Motocicleta> motos = cliente.getMotocicletas();
+        if(motos.isEmpty()){
+            return null;
+        }
+        if(motos.size() == 1){
+            return motos.get(0).getPlaca();
+        }
+        System.out.println("Motocicletas del cliente");
+        for(int i = 0; i < motos.size(); i++){
+            System.out.println(" " + (i + 1) + ") " + motos.get(i));
+        }
+        while(true){
+            System.out.println("Cual trae: ");
+            int opcion = leerEntero();
+            if(opcion >= 1 && opcion <= motos.size()){
+                return motos.get(opcion - 1).getPlaca();
+            }
+            System.out.println("Escoja un numero de la lista");
+        }
+    }
+
+    private NivelCombustible leerNivelCombustible(){
+        while(true){
+            System.out.println("Combustible (1 reserva, 2 un cuarto, 3 medio, 4 lleno): ");
+            String opcion = teclado.nextLine().trim();
+            if(opcion.equals("1")) return NivelCombustible.RESERVA;
+            if(opcion.equals("2")) return NivelCombustible.CUARTO;
+            if(opcion.equals("3")) return NivelCombustible.MEDIO;
+            if(opcion.equals("4")) return NivelCombustible.LLENO;
+            System.out.println("Escoja del 1 al 4");
+        }
+    }
+
+    private boolean leerSiNo(String pregunta){
+        while(true){
+            System.out.println(pregunta + " (s/n): ");
+            String r = teclado.nextLine().trim().toLowerCase();
+            if(r.equals("s")) return true;
+            if(r.equals("n")) return false;
+            System.out.println("Escriba s o n");
+        }
+    }
+
+    private void mostrarOrden(OrdenDeTrabajo orden){
+        System.out.println(" Orden No." + orden.getNumero() + " - " + orden.getEstado());
+        System.out.println(" Cliente: " + orden.getCliente().getNombre());
+        System.out.println(" Moto: " + orden.getMotocicleta());
+        System.out.println(" Motivo: " + orden.getMotivoIngreso());
+        System.out.println(" Kilometraje: " + orden.getKilometraje());
+        System.out.println(" Combustible:  " + orden.getNivelCombustible());
+        System.out.println(" Accesorios:  " + orden.getAccesorios());
+        System.out.println(" Sede:  " + orden.getSede());
+        if(orden.getPosicionPasillo() != null){
+            System.out.println(" Pasillo " + orden.getPosicionPasillo());
+        }
+    } 
 
     private int leerEntero() {
         while (true) {

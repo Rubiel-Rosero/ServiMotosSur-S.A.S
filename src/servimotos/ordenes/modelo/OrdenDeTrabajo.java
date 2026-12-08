@@ -31,6 +31,15 @@ public class OrdenDeTrabajo {
             Motocicleta motocicleta, String motivoIngreso, int kilometraje,
             NivelCombustible nivelCombustible, String accesorios,
             boolean clienteEspera, Sede sede, String posicionPasillo) {
+        if(motivoIngreso == null || motivoIngreso.trim().isEmpty()){
+            throw new RecepcionInvalidaExcepcion("El motivo de ingreso es obligatorio, en las palabras del cliente");
+        }
+        if(sede.tienePasillo() && (posicionPasillo == null || posicionPasillo.trim().isEmpty())){
+            throw new RecepcionInvalidaExcepcion("En la sede " + sede + " hay que indicar la posicion en el pasillo");
+        }
+        if(!sede.tienePasillo() && posicionPasillo != null){
+            throw new RecepcionInvalidaExcepcion("La sede " + sede + " no tiene pasillo");
+        }
         this.numero = numero;
         this.fechaIngreso = fechaIngreso;
         this.cliente = cliente;
@@ -64,7 +73,11 @@ public class OrdenDeTrabajo {
         return cotizacion;
     }
 
+    // Abierta o Asignada -> Cotizada. Solo se permite cotizar en esos estados.
     public void adjuntarCotizacion(Cotizacion cotizacion) {
+        if (estado != EstadoOrden.ABIERTA && estado != EstadoOrden.ASIGNADA) {
+            throw new TransicionNoPermitidaException(estado, "cotizar");
+        }
         this.cotizacion = cotizacion;
         this.estado = EstadoOrden.COTIZADA;
     }

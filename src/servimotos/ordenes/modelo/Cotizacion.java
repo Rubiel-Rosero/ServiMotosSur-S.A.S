@@ -45,16 +45,29 @@ public class Cotizacion {
         lineas.add(linea);
     }
 
-    // El total es la suma de los subtotales, menos el descuento si lo hay.
-    public double getTotal() {
+    public void aplicarDescuento(Double descuento) {
+        if (descuento != null && descuento < 0) {
+            throw new IllegalArgumentException("El descuento no puede ser negativo.");
+        }
+        this.descuento = descuento;
+    }
+
+    // Suma de los subtotales de todas las lineas antes de aplicar descuentos.
+    public double getSubtotal() {
         double suma = 0;
         for (LineaDeCotizacion linea : lineas) {
             suma += linea.getSubtotal();
         }
-        if (descuento != null) {
-            suma -= descuento;
-        }
         return suma;
+    }
+
+    // El total es la suma de los subtotales, menos el descuento si lo hay.
+    public double getTotal() {
+        double total = getSubtotal();
+        if (descuento != null) {
+            total -= descuento;
+        }
+        return Math.max(0, total);
     }
 
     // Esta vigente mientras no haya pasado la fecha de vencimiento.
