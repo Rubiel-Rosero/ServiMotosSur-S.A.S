@@ -12,6 +12,12 @@ import servimotos.ordenes.modelo.LineaDeCotizacion;
 import servimotos.ordenes.modelo.LineaDeRepuesto;
 import servimotos.ordenes.modelo.OrdenDeTrabajo;
 import servimotos.ordenes.persistencia.RepositorioOrdenes;
+import servimotos.administracion.modelo.Sede;
+import servimotos.clientes.modelo.Cliente;
+import servimotos.clientes.modelo.Motocicleta;
+import servimotos.clientes.persistencia.RepositorioClientes;
+import servimotos.ordenes.modelo.AutorizacionNoVigenteExcepcion;
+import servimotos.ordenes.modelo.NivelCombustible;
 
 // Coordina el caso: busca la orden, le pide el cambio, manda a apartar al
 // almacen y guarda. No revisa ninguna regla del negocio: eso lo hacen la
@@ -19,6 +25,7 @@ import servimotos.ordenes.persistencia.RepositorioOrdenes;
 public class ServicioOrdenes {
 
     private RepositorioOrdenes repositorioOrdenes;
+    private RepositorioClientes repositorioClientes;
     private ServicioAlmacen servicioAlmacen;
     private ServicioFacturacion servicioFacturacion;
 
@@ -33,6 +40,40 @@ public class ServicioOrdenes {
         this.repositorioOrdenes = repositorioOrdenes;
         this.servicioAlmacen = servicioAlmacen;
         this.servicioFacturacion = servicioFacturacion;
+    }
+
+    public void configurarRepositorioClientes(RepositorioClientes repositorioClientes) {
+        this.repositorioClientes = repositorioClientes;
+    }
+
+    public OrdenDeTrabajo abrirOrden(String placa, String motivo, int kilometraje,
+            NivelCombustible nivel, String accesorios, boolean clienteEspera,
+            String posicionPasillo, Sede sede) {
+        if (repositorioClientes == null) {
+            throw new IllegalStateException("El repositorio de clientes no esta configurado");
+        }
+
+        Cliente cliente = repositorioClientes.buscarPorPlaca(placa);
+        if (cliente == null) {
+            throw new IllegalArgumentException("No existe una motocicleta con la placa " + placa);
+        }
+        if (!cliente.tieneAutorizacionTratamientoDatos()) {
+            throw new AutorizacionNoVigenteExcepcion(cliente);
+        }
+
+        Motocicleta motocicleta = null;
+        for (Motocicleta moto : cliente.getMotocicletas()) {
+            if (moto.tienePlaca(placa)) {
+                motocicleta = moto;
+                break;
+            }
+        }
+
+        int numero = repositorioOrdenes.listar().size() + 1;
+        OrdenDeTrabajo orden = new OrdenDeTrabajo(numero, LocalDate.now(), cliente, motocicleta,
+                motivo, kilometraje, nivel, accesorios, clienteEspera, sede, posicionPasillo);
+        repositorioOrdenes.guardar(orden);
+        return orden;
     }
 
     // CU-13 Elaborar cotizacion.

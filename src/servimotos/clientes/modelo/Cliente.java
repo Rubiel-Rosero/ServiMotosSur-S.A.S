@@ -13,6 +13,7 @@ public class Cliente {
     private Integer plazoDePagoDias;
     private LocalDate clienteDesde;
     private List<Motocicleta> motocicletas;
+    private boolean autorizacionTratamientoDatos;
 
     public Cliente(String documento, String nombre, String telefono, String direccion, TipoCliente tipo, String contactoFlota, Integer plazoDePagoDias, LocalDate clienteDesde) {
         this.documento = documento;
@@ -24,6 +25,7 @@ public class Cliente {
         this.plazoDePagoDias = plazoDePagoDias;
         this.clienteDesde = clienteDesde;
         this.motocicletas = new ArrayList<>();
+        this.autorizacionTratamientoDatos = false;
     }
 
     public String getDocumento() {
@@ -52,6 +54,14 @@ public class Cliente {
     }
     public List<Motocicleta> getMotocicletas() {
         return motocicletas;
+    }
+
+    public boolean tieneAutorizacionTratamientoDatos() {
+        return autorizacionTratamientoDatos;
+    }
+
+    public void registrarAutorizacionTratamientoDatos() {
+        this.autorizacionTratamientoDatos = true;
     }
 
     // Las empresas de flota pagan a credito y tienen persona de contacto.

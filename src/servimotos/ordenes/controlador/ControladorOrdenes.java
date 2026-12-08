@@ -5,6 +5,8 @@ import servimotos.almacen.modelo.Repuesto;
 import servimotos.ordenes.modelo.Cotizacion;
 import servimotos.ordenes.modelo.LineaDeCotizacion;
 import servimotos.ordenes.modelo.OrdenDeTrabajo;
+import servimotos.administracion.modelo.Sede;
+import servimotos.ordenes.modelo.NivelCombustible;
 import servimotos.ordenes.servicios.ServicioOrdenes;
 
 // Puente entre lo que el asesor escribe y las reglas del negocio.
@@ -18,6 +20,13 @@ public class ControladorOrdenes {
 
     public Cotizacion elaborarCotizacion(int numero, List<LineaDeCotizacion> lineas) {
         return servicioOrdenes.elaborarCotizacion(numero, lineas);
+    }
+
+    public OrdenDeTrabajo abrirOrden(String placa, String motivo, int kilometraje,
+            NivelCombustible nivel, String accesorios, boolean clienteEspera,
+            String posicionPasillo, Sede sede) {
+        return servicioOrdenes.abrirOrden(placa, motivo, kilometraje, nivel, accesorios,
+                clienteEspera, posicionPasillo, sede);
     }
 
     public Repuesto consultarRepuesto(String codigo) {

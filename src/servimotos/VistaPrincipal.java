@@ -70,6 +70,7 @@ public class VistaPrincipal {
             System.out.println("2. Registrar motocicleta");
             System.out.println("3. Registrar respuesta del cliente a la cotización");
             System.out.println("4. Elaborar cotización");
+            System.out.println("5. Abrir orden de trabajo");
             System.out.println("0. Cerrar sesión");
             System.out.print("Opción: ");
 
@@ -93,6 +94,10 @@ public class VistaPrincipal {
 
             if (opcion.equals("4")) {
                 vistaOrdenes.elaborarCotizacion();
+            }
+
+            if (opcion.equals("5")) {
+                vistaOrdenes.abrirOrden(empleado);
             }
         }
     }

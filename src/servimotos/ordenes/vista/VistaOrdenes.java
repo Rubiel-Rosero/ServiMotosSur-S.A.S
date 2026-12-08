@@ -379,7 +379,8 @@ public class VistaOrdenes {
         }
 
         try{
-            OrdenDeTrabajo orden = controladorOrdenes.abrirOrden(placa, motivo, kilometraje, nivel, accesorios, clienteEspera, posicionPasillo);
+            OrdenDeTrabajo orden = controladorOrdenes.abrirOrden(placa, motivo, kilometraje, nivel,
+                    accesorios, clienteEspera, posicionPasillo, asesor.getSede());
             System.out.println();
             System.out.println("Orden abierta. Copia para el cliente");
             mostrarOrden(orden);

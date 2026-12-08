@@ -71,6 +71,7 @@ public class DatosArranque {
     private void cargarOrdenCotizada() {
         Cliente cliente = new Cliente("1144", "Ana Marin", "3001112233", "Cra 5 # 10-20",
                 TipoCliente.PARTICULAR, null, null, LocalDate.now().minusMonths(6));
+        cliente.registrarAutorizacionTratamientoDatos();
         Motocicleta moto = new Motocicleta("ABC12D", "Bajaj", "Pulsar NS", 200, "Rojo",
                 "MOT-9001", "CHA-9001");
         cliente.agregarMotocicleta(moto);
@@ -96,6 +97,7 @@ public class DatosArranque {
     private void cargarOrdenAbierta() {
         Cliente cliente = new Cliente("2255", "Carlos Perez", "3104445566", "Calle 10 # 20-30",
                 TipoCliente.PARTICULAR, null, null, LocalDate.now().minusMonths(3));
+        cliente.registrarAutorizacionTratamientoDatos();
         Motocicleta moto = new Motocicleta("XYZ98E", "Yamaha", "FZ 25", 250, "Negro",
                 "MOT-7002", "CHA-7002");
         cliente.agregarMotocicleta(moto);

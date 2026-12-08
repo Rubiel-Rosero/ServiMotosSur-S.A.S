@@ -24,6 +24,15 @@ public class RepositorioClientes {
         }
     }
 
+    public Cliente buscarPorPlaca(String placa) {
+        for (Cliente cliente : clientes) {
+            if (cliente.tieneMoto(placa)) {
+                return cliente;
+            }
+        }
+        return null;
+    }
+
     public List<Cliente> listar() {
         return clientes;
     }

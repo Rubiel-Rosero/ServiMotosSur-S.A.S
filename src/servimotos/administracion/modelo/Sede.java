@@ -10,4 +10,12 @@ public enum Sede {
         this.tienePasillo = tienePasillo;
         this.haceTrabajoDeMotor = haceTrabajoDeMotor;
     }
+
+    public boolean tienePasillo() {
+        return tienePasillo;
+    }
+
+    public boolean haceTrabajoDeMotor() {
+        return haceTrabajoDeMotor;
+    }
 }
